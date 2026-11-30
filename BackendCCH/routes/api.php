@@ -102,3 +102,9 @@ Route::get('/existencias/historialcostos', [ComprasController::class, 'Historial
 Route::get('/existencias', [ExistenciasController::class, 'ObtenerExistencias']);
 Route::get('/existencias/{id}', [ExistenciasController::class, 'VerExistencia']);
 
+//Traspasos
+Route::get('traspasos/obtenertraspasos', [TraspasosController::class, 'ObtenerTraspasos']);
+Route::get('traspasos/vertraspaso/{id}', [TraspasosController::class, 'VerTraspaso']);
+Route::post('traspasos/creartraspaso', [TraspasosController::class, 'CrearTraspaso']);
+Route::put('traspasos/{id}/cancelar', [TraspasosController::class, 'CancelarTraspaso']);
+Route::delete('traspasos/eliminartraspaso/{id}', [TraspasosController::class, 'EliminarTraspaso']);
