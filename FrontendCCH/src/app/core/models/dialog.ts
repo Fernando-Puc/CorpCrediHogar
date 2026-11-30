@@ -95,10 +95,23 @@ export const UNSAVED_DIALOG: DialogData = {
     '¿Estás seguro que deseas cancelar esta compra?',
 };
 
+  export const CANCEL_DIALOG_TRASPASO: DialogData = {
+  title: 'Cancelar Traspaso ',
+  message:
+    '¿Estás seguro que deseas cancelar este traspaso?',
+};
+
+  export const DELETE_DIALOG_TRASPASO: DialogData = {
+  title: 'Eliminar Traspaso ',
+  message:
+    '¿Estás seguro que deseas eliminar este traspaso?',
+};
+
 
   export const DELETE_DIALOG_COMPRA: DialogData = {
   title: 'Eliminar compra',
   message:
     '¿Estás seguro que deseas eliminar esta compra?',
 };
+
 

@@ -118,6 +118,14 @@ export const routes: Routes = [
       {
         path: 'almacen/existencias',
         loadComponent:() => import('./ui/administrador/almacen/existencias/existenciaslist/existenciaslist').then(c=>c.Existenceslist)
+      },
+      {
+        path: 'almacen/traspasos',
+        loadComponent:() => import('./ui/administrador/almacen/traspasos/transferslist/transferslist').then(c=>c.Transferslist)
+      },
+      {
+        path:'almacen/creartraspaso',
+        loadComponent:() => import('./ui/administrador/almacen/traspasos/createtransfer/createtransfer').then(c=>c.Createtransfers)
       }
     ]
   }
