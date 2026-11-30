@@ -5,7 +5,7 @@
     <div class="yForm">
   <div class="x space">
     <label>Producto</label>
-    <ng-select #ProductSelect class="product-select" [items]="products" bindLabel="codigo" bindValue="IDProducto"
+    <ng-select #ProductSelect class= "product-select product-select--limited" [items]="products" bindLabel="codigo" bindValue="IDProducto"
       [clearable]="false" formControlName="producto" [searchFn]="searchProduct"
       placeholder="Busca por código o nombre">
 
