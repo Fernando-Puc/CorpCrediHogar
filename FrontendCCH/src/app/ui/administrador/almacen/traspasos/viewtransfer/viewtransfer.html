@@ -1,0 +1,89 @@
+<div>
+  <h2 mat-dialog-title>Informacion de la compra</h2>
+</div>
+
+<div mat-dialog-content>
+  <div class="view-Provider">
+    <div class="view-Provider__ali">
+      <div class="view-Provider__ali__col-3">
+        <div>
+          <label class="bold">Fecha Registro</label>
+          <label>{{transfer?.FechaRegistro | date:'dd/MM/yyyy'}}</label>
+        </div>
+        <div>
+          <label class="bold">Serie</label>
+          <label>{{transfer?.Serie}}</label>
+        </div>
+        <div>
+          <label class="bold">Folio</label>
+          <label>{{transfer?.Folio}}</label>
+        </div>
+      </div>
+
+      <div class="view-Provider__ali__col-3">
+        <div>
+          <label class="bold">Concepto</label>
+          <label>{{transfer?.Concepto}}</label>
+        </div>
+        <div>
+          <label class="bold">Empresa</label>
+          <label>{{transfer?.empresa?.Nombre}}</label>
+        </div>
+        <div>
+          <label class="bold">Estado</label>
+          <span class="status" [class.status--cancelled]="isCancelled(transfer?.Estado)">
+            {{ transfer?.Estado }}
+          </span>
+        </div>
+      </div>
+
+      <div class="view-Provider__ali__col-3">
+        <div>
+          <label class="bold">Almacen Origen</label>
+          <label>{{transfer?.almacen_origen?.Nombre}}</label>
+        </div>
+        <div>
+          <label class="bold">Almacen Destino</label>
+          <label>{{transfer?.almacen_destino?.Nombre}}</label>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+
+  <div class="view-products">
+  <h3 class="view-products__title">Productos traspasados</h3>
+
+  <div class="table__responsive-container">
+    <table class="table">
+      <thead class="table__head">
+        <tr class="table__row">
+          <th class="table__header">CÓDIGO</th>
+          <th class="table__header">NOMBRE</th>
+          <th class="table__header">U. MEDIDA</th>
+          <th class="table__header numeric">CANTIDAD</th>
+        </thead>
+
+        <tbody class="table__body">
+          @for (m of transfer?.detalle; track m.IDMovimiento) {
+            <tr class="table__row">
+              <td class="table__data">{{ m.producto?.Codigo}}</td>
+              <td class="table__data">{{ m.producto?.Nombre}}</td>
+              <td class="table__data">{{ m.producto?.unidad_medida?.Nombre }}</td>
+              <td class="table__data numeric">{{ m.Cantidad }}</td>
+            </tr>
+          } @empty {
+            <tr class="table__row">
+              <td class="table__data empty" colspan="10">Esta traspaso no tiene productos</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div mat-dialog-actions class="action" [align]="'end'">
+  <button mat-raised-button color="warn" [mat-dialog-close]="false">Cerrar</button>
+</div>

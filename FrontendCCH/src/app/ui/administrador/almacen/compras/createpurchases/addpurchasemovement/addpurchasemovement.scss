@@ -1,13 +1,38 @@
 .dialogContainer {
-  padding: 24px;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.titleForm {
+  margin-bottom: 20px;
+  font-size: 21px;
+}
+
+.yForm {
+  gap: 14px;
+}
+
+.x.space {
+  min-width: 0;
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+  }
 }
 
 .preview {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
-  margin: 16px 0;
+  gap: 5px;
+  margin: 14px 0;
+  padding: 12px 15px;
+  border-radius: 8px;
+  background-color: #f8f9fa;
 
   span {
     margin-right: 12px;
@@ -15,8 +40,32 @@
   }
 
   &__total {
-    font-size: 18px;
+    margin-top: 5px;
+    padding-top: 8px;
+    border-top: 1px solid #dee2e6;
+    font-size: 17px;
   }
 }
 
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
 
+@media (max-width: 600px) {
+  .dialogContainer {
+    padding: 16px;
+  }
+}
+
+:host ::ng-deep .product-select--limited .ng-dropdown-panel,
+:host ::ng-deep .ng-dropdown-panel:has(.ng-option) {
+  max-height: 200px !important;
+}
+
+:host ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items {
+  max-height: 150px !important;
+  overflow-y: auto !important;
+}
