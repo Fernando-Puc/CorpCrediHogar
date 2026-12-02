@@ -1,3 +1,4 @@
+import { getEmpresaDto, getWarehouseDto } from './../../../../../core/models/catalogs';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
@@ -9,7 +10,7 @@ import { TextInputComponent } from '../../../../generic components/input/input.c
 import { ActionButtonComponent } from '../../../../generic components/actionButton/actionButton.component';
 import { SafeHtmlPipe } from '../../../../../core/shared/shared/pipes/safeHtml.pipe';
 import { editIcon, trashIcon } from '../../../../../core/shared/shared/constants/icons.constants';
-import { getProvidersDto, getWarehousesDto } from '../../../../../core/models/catalogs';
+import { getProvidersDto, getWarehousesDto} from '../../../../../core/models/catalogs';
 import { getproductsDto } from '../../../../../core/models/products';
 import { createPurchaseDto, PurchaseMovementView } from '../../../../../core/models/purchases';
 import { ResponseGet } from '../../../../../core/models/responses';
@@ -41,8 +42,10 @@ export class Createpurchases implements OnInit {
   formgroup: FormGroup;
   providers: getProvidersDto[] = [];
   products: getproductsDto[] = [];
+  companies: getEmpresaDto[] = [];
   warehouses: getWarehousesDto[] = [];
   movimientos: PurchaseMovementView[] = [];
+  filteredWarehouses: getWarehousesDto[] = [];
 
   subtotal = 0;
   descuentos = 0;
@@ -63,6 +66,7 @@ export class Createpurchases implements OnInit {
     private ChangeDetectorRef: ChangeDetectorRef,
   ) {
     this.formgroup = new FormGroup({
+      empresa: new FormControl('', [makeRequired]),
       serie: new FormControl('', [makeRequired]),
       folio: new FormControl('', [makeRequired]),
       proveedor: new FormControl('', [makeRequired]),
@@ -78,6 +82,18 @@ export class Createpurchases implements OnInit {
 
     this.catalogs.getWarehouses().subscribe((response: ResponseGet<getWarehousesDto[]>) => {
       this.warehouses = response.data;
+
+      this.companies= Array.from(
+        new Map(this.warehouses.map(w => [
+            w.empresa.IDEmpresa,
+            {
+              IDEmpresa: w.empresa.IDEmpresa,
+              Folio: w.empresa.Folio,
+              Nombre: w.empresa.Nombre
+            }
+          ])
+        ).values()
+      );
       this.ChangeDetectorRef.markForCheck();
     });
 
@@ -89,13 +105,26 @@ export class Createpurchases implements OnInit {
 
 
   openMovementDialog(index?: number): void {
+    const empresaId = Number(this.formgroup.get('empresa')?.value);
+
+    if (!empresaId) {
+      this.formgroup.get('empresa')?.markAsTouched();
+      this.errorMessage = 'Primero debes seleccionar una empresa';
+      return;
+    }
+
+    if (this.filteredWarehouses.length === 0) {
+      this.errorMessage = 'La empresa seleccionada no tiene almacenes disponibles';
+      return;
+    }
+
+    this.errorMessage = '';
+
     const data: PurchaseMovementDialogData = {
       products: this.products,
-      warehouses: this.warehouses,
+      warehouses: this.filteredWarehouses,
       movement: index !== undefined ? this.movimientos[index] : undefined,
     };
-
-
 
     const dialogRef = this.dialog.open(Addpurchasemovement, {
       width: '750px',
@@ -108,10 +137,13 @@ export class Createpurchases implements OnInit {
       if (!result) return;
 
       if (index !== undefined) {
-        this.movimientos = this.movimientos.map((m, i) => (i === index ? result : m));
+        this.movimientos = this.movimientos.map((m, i) =>
+          i === index ? result : m
+        );
       } else {
         this.movimientos = [...this.movimientos, result];
       }
+
       this.calcularTotales();
       this.ChangeDetectorRef.markForCheck();
     });
@@ -132,7 +164,7 @@ export class Createpurchases implements OnInit {
     this.total = round2(this.subtotal - this.descuentos + this.impuestos);
   }
 
-  onSubmit(): void {
+    onSubmit(): void {
     this.errorMessage = '';
 
     if (this.formgroup.invalid) {
@@ -142,6 +174,17 @@ export class Createpurchases implements OnInit {
 
     if (this.movimientos.length === 0) {
       this.errorMessage = 'Debes agregar al menos un producto a la compra';
+      return;
+    }
+
+    const empresaId = Number(this.formgroup.value.empresa);
+
+    const almacenesValidos = this.movimientos.every(m =>
+      this.filteredWarehouses.some(w => w.IDAlmacen === m.IDAlmacen)
+    );
+
+    if (!almacenesValidos) {
+      this.errorMessage = 'Hay productos asignados a almacenes de otra empresa';
       return;
     }
 
@@ -161,6 +204,7 @@ export class Createpurchases implements OnInit {
     };
 
     this.isSaving = true;
+
     this.purchasesservice.createPurchase(createPurchase).subscribe({
       next: () => {
         this.router.navigate(['administrador/almacen/compras']);
@@ -197,4 +241,18 @@ export class Createpurchases implements OnInit {
     .toLowerCase()
     .includes(term.trim().toLowerCase());
   };
+
+  onCompanyChange(): void {
+    const IDEmpresa = Number(this.formgroup.get('empresa')?.value);
+
+    this.filteredWarehouses = this.warehouses.filter(
+      w => Number(w.empresa.IDEmpresa) === IDEmpresa
+    );
+
+    this.movimientos = [];
+    this.calcularTotales();
+    this.errorMessage = '';
+
+    this.ChangeDetectorRef.markForCheck();
+  }
 }

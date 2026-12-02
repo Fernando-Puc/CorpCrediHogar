@@ -37,7 +37,7 @@
 
 .header-row {
   display: grid;
-  grid-template-columns: 140px 140px 260px 1fr;
+  grid-template-columns: 110px 110px 120px 260px 260px 2fr;
   gap: 16px;
   align-items: start;
 
@@ -52,4 +52,10 @@
   .header-row {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+.form-control:read-only {
+  background-color: #e9ecef;
+  cursor: not-allowed;
+  opacity: 0.8;
 }

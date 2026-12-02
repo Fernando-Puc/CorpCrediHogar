@@ -26,18 +26,13 @@ export const SIDEBAR_OPTIONS: SidebarOption[] = [
     icon: 'view_list'
   },
   {
-    optionName: 'Productos',
-    route: '/administrador/productos',
-    icon: 'inventory_2'
-  },
-  {
     optionName: 'Contabilidad',
     route: '/administrador/contabilidad',
     icon: 'show_chart'
   },
   {
   optionName: 'Inventario',
-  route: '/administrador/inventario',
+  route: '/administrador/almacen',
   icon: 'inventory'
   },
   {

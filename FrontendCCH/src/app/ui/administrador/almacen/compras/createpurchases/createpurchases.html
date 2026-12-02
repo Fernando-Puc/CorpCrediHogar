@@ -24,64 +24,98 @@
             </text-input>
           </div>
 
-          <div class="x">
+          <div class="x header-row ">
             <text-input
               type="text"
               label="Concepto"
+              [readonly]="true"
               [controller]="formgroup.get('concepto')">
             </text-input>
           </div>
 
           <div class="x space">
-            <label for="proveedor">Proveedor</label>
+            <label for="empresa">Empresa</label>
+          <ng-select
+            id="empresa"
+            class="product-select"
+            [items]="companies"
+            bindLabel="Nombre"
+            bindValue="IDEmpresa"
+            [clearable]="false"
+            formControlName="empresa"
+            (change)="onCompanyChange()"
+            placeholder="Selecciona una empresa"
+            appendTo="body">
 
-            <ng-select
-              #ProviderSelect
-              id="proveedor"
-              class="product-select"
-              [items]="providers"
-              bindLabel="Nombre"
-              bindValue="IDProveedor"
-              placeholder="Busca por código, nombre o RFC"
-              formControlName="proveedor"
-              [clearable]="false"
-              [searchFn]="searchProvider"
-              appendTo="body">
+            <ng-template ng-label-tmp let-item="item">
+              {{ item.Nombre }}
+            </ng-template>
 
-              <ng-template ng-header-tmp>
-                <div class="option-row option-row--header">
-                  <span>Código</span>
-                  <span>Nombre</span>
-                </div>
-              </ng-template>
-
-              <ng-template ng-label-tmp let-item="item">
-                {{ item.Nombre }}
-              </ng-template>
-
-              <ng-template ng-option-tmp let-item="item">
-                <div class="option-row">
-                  <span>{{ item.Codigo }}</span>
-                  <span>{{ item.Nombre }}</span>
-                </div>
-              </ng-template>
-            </ng-select>
-
-            @if (formgroup.get('proveedor')?.value && ProviderSelect.selectedItems[0]?.value; as p) {
-              <div class="yForm">
-                <div class="x">
-                  <span class="selected-info">CODIGO: </span>
-                  <span>{{ p.Codigo }}</span>
-                </div>
+            <ng-template ng-option-tmp let-item="item">
+              <div class="option-row">
+                <span>{{ item.Folio }}</span>
+                <span>{{ item.Nombre }}</span>
               </div>
-            }
+            </ng-template>
+          </ng-select>
 
-            @if (formgroup.get('proveedor')?.invalid && formgroup.get('proveedor')?.touched) {
-              <span class="error-message">
-                {{ formgroup.get('proveedor')?.errors?.['message'] }}
-              </span>
-            }
-          </div>
+          @if (formgroup.get('empresa')?.invalid && formgroup.get('empresa')?.touched) {
+            <span class="error-message">
+              {{ formgroup.get('empresa')?.errors?.['message'] }}
+            </span>
+          }
+        </div>
+        
+        <div class="x">
+          <label for="proveedor">Proveedor</label>
+          <ng-select
+            #ProviderSelect
+            id="proveedor"
+            class="product-select"
+            [items]="providers"
+            bindLabel="Nombre"
+            bindValue="IDProveedor"
+            placeholder="Busca por código, nombre o RFC"
+            formControlName="proveedor"
+            [clearable]="false"
+            [searchFn]="searchProvider"
+            appendTo="body">
+
+            <ng-template ng-header-tmp>
+              <div class="option-row option-row--header">
+                <span>Código</span>
+                <span>Nombre</span>
+              </div>
+            </ng-template>
+
+            <ng-template ng-label-tmp let-item="item">
+              {{ item.Nombre }}
+            </ng-template>
+
+            <ng-template ng-option-tmp let-item="item">
+              <div class="option-row">
+                <span>{{ item.Codigo }}</span>
+                <span>{{ item.Nombre }}</span>
+              </div>
+            </ng-template>
+          </ng-select>
+
+          @if (formgroup.get('proveedor')?.value && ProviderSelect.selectedItems[0]?.value; as p) {
+            <div class="yForm">
+              <div class="x">
+                <span class="selected-info">CODIGO: </span>
+                <span>{{ p.Codigo }}</span>
+              </div>
+            </div>
+          }
+
+          @if (formgroup.get('proveedor')?.invalid && formgroup.get('proveedor')?.touched) {
+            <span class="error-message">
+              {{ formgroup.get('proveedor')?.errors?.['message'] }}
+            </span>
+          }
+        </div>
+
         </div>
       </form>
 

@@ -108,6 +108,10 @@ export const routes: Routes = [
         loadComponent:()=> import('./ui/administrador/catalogos/almacenes/editwarehouse/editwarehouse').then(c=>c.Editwarehouse)
       },
       {
+        path: 'almacen',
+        loadComponent:() => import ('./ui/administrador/almacen/menualmacen/menualmacen').then(c=>c.Menualmacen)
+      },
+      {
         path:'almacen/compras',
         loadComponent:() => import('./ui/administrador/almacen/compras/purchaseslist/purchaseslist').then(c=>c.Purchaseslist)
       },
