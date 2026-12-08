@@ -1,0 +1,88 @@
+<div>
+  <h2 mat-dialog-title>Informacion del Movimiento</h2>
+</div>
+
+<div mat-dialog-content>
+  <div class="view-Provider">
+    <div class="view-Provider__ali">
+      <div class="view-Provider__ali__col-3">
+        <div>
+          <label class="bold">Fecha Registro</label>
+          <label>{{movement?.FechaRegistro | date:'dd/MM/yyyy'}}</label>
+        </div>
+        <div>
+          <label class="bold">Serie</label>
+          <label>{{movement?.Serie}}</label>
+        </div>
+        <div>
+          <label class="bold">Folio</label>
+          <label>{{movement?.Folio}}</label>
+        </div>
+      </div>
+      <div class="view-Provider__ali__col-3">
+        <div>
+          <label class="bold">Empresa</label>
+          <label class="breakword">{{movement?.empresa?.Nombre}}</label>
+        </div>
+        <div>
+          <label class="bold">Surcusal</label>
+          <label>{{movement?.almacen?.sucursal?.Nombre}}</label>
+        </div>
+        <div>
+          <label class="bold">Almacen</label>
+          <label class="breakword">{{movement?.almacen?.Nombre}}</label>
+        </div>
+      </div>
+      <div class="view-Provider__ali__col-3">
+        <div>
+          <label class="bold">Notas</label>
+          <label>{{movement?.Notas}}</label>
+        </div>
+        <div>
+          <label class="bold">Tipo de Movimiento</label>
+          <label>{{movement?.TipoMovimiento}}</label>
+        </div>
+        <div>
+          <label class="bold">Estado</label>
+          <span class="status" [class.status--cancelled]="isCancelled(movement ?.Estado)">
+            {{ movement?.Estado }}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="view-products">
+  <h3 class="view-products__title">Productos</h3>
+
+  <div class="table__responsive-container">
+    <table class="table">
+      <thead class="table__head">
+        <tr class="table__row">
+          <th class="table__header">CÓDIGO</th>
+          <th class="table__header">NOMBRE</th>
+          <th class="table__header">U. MEDIDA</th>
+          <th class="table__header numeric">CANTIDAD</th>
+        </thead>
+
+        <tbody class="table__body">
+          @for (m of movement?.detalle; track m.IDMovimientoInventario) {
+            <tr class="table__row">
+              <td class="table__data">{{ m.producto?.Codigo}}</td>
+              <td class="table__data">{{ m.producto?.Nombre}}</td>
+              <td class="table__data">{{ m.producto?.unidad_medida?.Nombre}}</td>
+              <td class="table__data numeric">{{ m.Cantidad |  number:'1.0-0'}} </td>
+            </tr>
+          } @empty {
+            <tr class="table__row">
+              <td class="table__data empty" colspan="10">Este movimiento de inventarios no tiene productos</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div mat-dialog-actions class="action" [align]="'end'">
+  <button mat-raised-button color="warn" [mat-dialog-close]="false">Cerrar</button>
+</div>
+

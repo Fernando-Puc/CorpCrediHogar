@@ -160,3 +160,11 @@ margin-right: 1rem;
   color: #d00000;
   margin-bottom: 8px;
 }
+
+.breakword{
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow: hidden;
+  line-height: 1.35;
+}
