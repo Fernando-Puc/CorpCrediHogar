@@ -15,6 +15,7 @@ use App\Http\Controllers\AlmacenesController;
 use App\http\Controllers\ComprasController;
 use App\http\Controllers\ExistenciasController;
 use App\Http\Controllers\TraspasosController;
+use App\Http\Controllers\MovimientosInventarioController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -108,3 +109,10 @@ Route::get('traspasos/vertraspaso/{id}', [TraspasosController::class, 'VerTraspa
 Route::post('traspasos/creartraspaso', [TraspasosController::class, 'CrearTraspaso']);
 Route::put('traspasos/{id}/cancelar', [TraspasosController::class, 'CancelarTraspaso']);
 Route::delete('traspasos/eliminartraspaso/{id}', [TraspasosController::class, 'EliminarTraspaso']);
+
+//movimientos de inventario
+Route::get('movimientosinv/obtenermovimientos', [MovimientosInventarioController::class, 'ObtenerMovimientos']);
+Route::get('movimientosinv/vermovimiento/{id}', [MovimientosInventarioController::class, 'VerMovimiento']);
+Route::post('movimientosinv/crearmovimiento', [MovimientosInventarioController::class, 'CrearMovimiento']);
+Route::put('movimientosinv/{id}/cancelar', [MovimientosInventarioController::class, 'CancelarMovimiento']);
+Route::delete('movimientosinv/eliminarmovimiento/{id}', [MovimientosInventarioController::class, 'EliminarMovimiento']);
