@@ -114,4 +114,14 @@ export const UNSAVED_DIALOG: DialogData = {
     '¿Estás seguro que deseas eliminar esta compra?',
 };
 
+  export const CANCEL_DIALOG_MOVIMIENTOINVENTARIO: DialogData = {
+  title: 'Cancelar Movimiento ',
+  message:
+    '¿Estás seguro que deseas cancelar este movimiento de inventario?',
+};
 
+  export const DELETE_DIALOG_MOVIMIENTOINVENTARIO: DialogData = {
+  title: 'Eliminar Movimiento',
+  message:
+    '¿Estás seguro que deseas eliminar este movimiento de inventario?',
+};

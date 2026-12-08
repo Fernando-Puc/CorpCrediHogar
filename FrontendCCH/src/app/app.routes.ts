@@ -108,6 +108,10 @@ export const routes: Routes = [
         loadComponent:()=> import('./ui/administrador/catalogos/almacenes/editwarehouse/editwarehouse').then(c=>c.Editwarehouse)
       },
       {
+        path: 'almacen',
+        loadComponent:() => import ('./ui/administrador/almacen/menualmacen/menualmacen').then(c=>c.Menualmacen)
+      },
+      {
         path:'almacen/compras',
         loadComponent:() => import('./ui/administrador/almacen/compras/purchaseslist/purchaseslist').then(c=>c.Purchaseslist)
       },
@@ -126,6 +130,14 @@ export const routes: Routes = [
       {
         path:'almacen/creartraspaso',
         loadComponent:() => import('./ui/administrador/almacen/traspasos/createtransfer/createtransfer').then(c=>c.Createtransfers)
+      },
+      {
+        path:'almacen/movimientos',
+        loadComponent:() => import('./ui/administrador/almacen/movimientosInventario/inventorymovementslist/inventorymovementslist').then(c=>c.Inventorymovementslist)
+      },
+            {
+        path:'almacen/crearmovimiento',
+        loadComponent:() => import('./ui/administrador/almacen/movimientosInventario/createinventorymovements/createinventorymovements').then(c=>c.Createinventorymovements)
       }
     ]
   }

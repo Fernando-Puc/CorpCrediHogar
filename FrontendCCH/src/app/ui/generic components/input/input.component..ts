@@ -15,7 +15,9 @@ import { NumberFormatPipe } from '../../../core/shared/shared/pipes/numberFormat
         [formControl]="controller!"
         [value]="format ? (controller?.value | numberFormat) : controller?.value"
         [type]="type"
+        [readonly]="readonly"
         (input)="format ? onInput($event) : null" />
+        
 
       <span
         class="error-message"
@@ -32,6 +34,7 @@ export class TextInputComponent {
   @Input({ required: true }) label?: string;
   @Input({ required: true }) type?: 'date' | 'number' | 'text' | 'password'  | 'email';
   @Input() format: boolean = false;
+  @Input() readonly: boolean = false;
 
   onInput(event: Event): void {
     const inputElement = event.target as HTMLInputElement;

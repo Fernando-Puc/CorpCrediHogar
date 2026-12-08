@@ -1,0 +1,128 @@
+
+<div class="dialogContainer">
+  <h1 class="titleForm">
+    {{ isEdit ? 'Editar producto' : 'Agregar producto' }}
+  </h1>
+
+  <form [formGroup]="formgroup">
+    <div class="yForm">
+
+      <div class="x space">
+        <label>Producto</label>
+
+        <ng-select
+          #ProductSelect
+          class="product-select product-select--limited"
+          [items]="products"
+          bindLabel="codigo"
+          bindValue="IDProducto"
+          [clearable]="false"
+          formControlName="producto"
+          [searchFn]="searchProduct"
+          placeholder="Busca por código o nombre">
+
+          <ng-template ng-header-tmp>
+            <div class="option-row option-row--header">
+              <span>Código</span>
+              <span>Nombre</span>
+            </div>
+          </ng-template>
+
+          <ng-template ng-option-tmp let-item="item">
+            <div class="option-row">
+              <span>{{ item.codigo }}</span>
+              <span>{{ item.nombre }}</span>
+            </div>
+          </ng-template>
+        </ng-select>
+
+        @if (ProductSelect.selectedItems[0]?.value; as p) {
+          <div class="yForm">
+            <div class="x">
+              <span>{{ p.nombre }}</span>
+            </div>
+          </div>
+        }
+
+        @if (!formgroup.get('producto')?.valid && formgroup.get('producto')?.touched) {
+          <span class="error-message">
+            {{ formgroup.get('producto')?.errors?.['message'] }}
+          </span>
+        }
+      </div>
+
+      <div class="x">
+        <text-input
+          type="text"
+          label="Cantidad"
+          [controller]="formgroup.get('cantidad')">
+        </text-input>
+      </div>
+
+    </div>
+  </form>
+
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="yForm">
+    <div class="x">
+
+    </div>
+  </div>
+
+    <div class="yForm">
+    <div class="x">
+      
+    </div>
+  </div>
+
+    <div class="yForm">
+    <div class="x">
+      
+    </div>
+  </div>
+
+    <div class="yForm">
+    <div class="x">
+      
+    </div>
+  </div>
+
+    <div class="yForm">
+    <div class="x">
+      
+    </div>
+  </div>
+
+    <div class="yForm">
+    <div class="x">
+      
+    </div>
+  </div>
+  
+    <div class="yForm">
+    <div class="x">
+    
+    </div>
+  </div>
+
+  <div class="actions">
+    <action-button
+      variant="cancel"
+      text="Cancelar"
+      (click)="onCancel()">
+    </action-button>
+
+    <action-button
+      variant="accept"
+      text="Guardar"
+      (click)="onSave()"
+      [isDisabled]="!formgroup.valid">
+    </action-button>
+  </div>
+</div>
+

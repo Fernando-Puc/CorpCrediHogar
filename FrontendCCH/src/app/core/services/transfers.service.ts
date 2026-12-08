@@ -15,7 +15,7 @@ export class TransfersService {
   constructor (private http: HttpClient) {}
 
   createTransfer(transfer: CreateTransfer): Observable<ResponsePPD>{
-    return this.http.put<ResponsePPD>(this.URL + "creartraspaso", transfer);
+    return this.http.post<ResponsePPD>(this.URL + "creartraspaso", transfer);
   }
 
   getTransfers(): Observable<ResponseGet<getTransfersdto[]>>{
