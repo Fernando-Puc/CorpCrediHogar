@@ -29,5 +29,9 @@ export class ExistencesService {
       this.URL + 'historialcostos?IDProducto=' + IDProducto + '&IDEmpresa=' + IDEmpresa
     );
   }
+
+  getExistence(IDExistencia: number): Observable<ResponseGet<ExistenciaDto>>{
+    return this.http.get<ResponseGet<ExistenciaDto>>(this.URL + IDExistencia );
+  }
 }
 

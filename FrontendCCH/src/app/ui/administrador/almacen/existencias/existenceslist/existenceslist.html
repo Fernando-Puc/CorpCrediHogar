@@ -9,27 +9,44 @@
       </div>
     </div>
 
-    @if (isresult === true && isloading === false) {
-      <form class="form" (submit)="$event.preventDefault()">
-        <div class="row">
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="text"
-                class="filter"
-                placeholder="Buscar registro"
-                [(ngModel)]="searchTerm"
-                (keydown.enter)="onSearch()"
-                (input)="onInputChange()"
-                name="searchTerm"
-                maxlength="100"
-              />
-              <i class="bi bi-funnel icon-filter"></i>
-            </div>
+      @if (isresult === true && isloading === false) {
+    <form class="form" (submit)="$event.preventDefault()">
+      <div class="header-row">
+
+        <div class="search-column">
+          <div class="input-group">
+            <input
+              type="text"
+              class="filter"
+              placeholder="Buscar registro"
+              [(ngModel)]="searchTerm"
+              (keydown.enter)="onSearch()"
+              (input)="onInputChange()"
+              name="searchTerm"
+              maxlength="50"
+            />
+
+            <i class="bi bi-funnel icon-filter"></i>
           </div>
         </div>
-      </form>
-    }
+
+        @if (isloading === false && filteredExistences.length > 0) {
+          <div class="excel-column">
+            <button
+              type="button"
+              class="excel-icon-btn"
+              (click)="exportToExcel()"
+              title="Exportar a Excel"
+              aria-label="Exportar a Excel"
+            >
+              <i class="bi bi-file-earmark-excel-fill"></i>
+            </button>
+          </div>
+        }
+
+      </div>
+    </form>
+  }
 
     <div class="tableWrap">
       @if (filteredExistences.length > 0 && isloading === false) {
@@ -77,9 +94,8 @@
 
                     <td class="table__data">
                       <div class="table__column-actions">
-                        <button type="button" title="Ver existencia">
-                          <span
-                           /*  (click)="viewExistence(existence.IDExistencia)" */
+                        <button type="button" title="Ver existencia" (click)="viewExistence(existence.IDExistencia)">
+                          <span class="center"
                             [innerHTML]="actionIcons[0] | safeHtml">
                           </span>
                         </button>
