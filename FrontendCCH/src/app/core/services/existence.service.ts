@@ -14,6 +14,10 @@ export class ExistencesService {
 
   constructor(private http: HttpClient) {}
 
+  getAllExistences(): Observable<ResponseGet<ExistenciaDto[]>> {
+    return this.http.get<ResponseGet<ExistenciaDto[]>>( this.URL);
+  }
+
   getExistences(IDProducto: number, IDEmpresa: number): Observable<ResponseGet<ExistenciaDto[]>> {
     return this.http.get<ResponseGet<ExistenciaDto[]>>(
       this.URL + '?IDProducto=' + IDProducto + '&IDEmpresa=' + IDEmpresa

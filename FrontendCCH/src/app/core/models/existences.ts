@@ -7,19 +7,30 @@ export interface ExistenciaDto {
   UltimoCosto: number;
   UltimaActualizacion: string;
 
-  ExistenciaTotalEmpresa? : number;
+  ExistenciaTotalEmpresa?: number;
   CostoPromedioEmpresa?: number;
   UltimoCostoEmpresa?: number;
 
   producto?: {
     Codigo: string;
     Nombre: string;
+    unidad_medida?: {
+      IDUnidadMedida?: number;
+      Nombre: string;
+    };
   };
+
   almacen?: {
     Codigo: string;
     Nombre: string;
+
     empresa?: {
       IDEmpresa: number;
+      Nombre: string;
+    };
+
+    sucursal?: {
+      IDSucursal?: number;
       Nombre: string;
     };
   };
