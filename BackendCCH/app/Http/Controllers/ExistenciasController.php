@@ -27,7 +27,8 @@ class ExistenciasController extends Controller
 
         $existencias = Existencias::with([
             'producto.unidadMedida',
-            'almacen.empresa'
+            'almacen.empresa',
+            'almacen.sucursal',
         ])
             ->when($request->filled('IDAlmacen'), function ($query) use ($request) {
                 $query->where('IDAlmacen', $request->input('IDAlmacen'));
@@ -105,7 +106,8 @@ class ExistenciasController extends Controller
     {
         $existencia = Existencias::with([
             'producto.unidadMedida',
-            'almacen'
+            'almacen.empresa',
+            'almacen.sucursal',
         ])->find($id);
 
         if (!$existencia) {
