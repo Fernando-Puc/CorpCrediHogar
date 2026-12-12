@@ -1,0 +1,226 @@
+
+<div class="preview">
+
+  <div class="preview__actions">
+    <button mat-stroked-button mat-dialog-close>
+      <mat-icon>close</mat-icon>
+      Cerrar
+    </button>
+
+    <div class="excel-column ">
+      <button
+        type="button"
+        class="excel-icon-btn"
+        (click)="printPurchase()"
+        title="Imprimir"
+        aria-label="Imprimir">
+        <i class="bi bi-file-earmark-pdf-fill"></i>
+      </button>
+  </div>
+
+
+  </div>
+
+  @if (isLoading) {
+    <div class="preview__message">
+      Cargando información de la compra...
+    </div>
+  } @else if (purchase) {
+
+    <div class="document">
+
+      <!-- ENCABEZADO -->
+      <header class="document__header">
+
+        <div class="document__brand">
+          <div class="document__logo">
+            <img src="assets/image/logo_factura.png" alt="CrediHogar">
+          </div>
+        </div>
+
+        <div class="document__title">
+          <h2>Compras</h2>
+
+          <div class="document__header-data">
+            <p><strong>Folio:</strong> {{ purchase.Folio }}</p>
+            <p><strong>Serie:</strong> {{ purchase.Serie || 'N/A' }}</p>
+            <p><strong>Fecha:</strong> {{ fechaCompra }}</p>
+          </div>
+        </div>
+
+      </header>
+
+      <!-- DATOS DE LA EMPRESA -->
+      <section class="document__company">
+
+        <div class="document__company-name">
+          <h1>{{ purchase.empresa?.Nombre || 'CrediHogar Mueblería' }}</h1>
+          <p>{{ purchase.empresa?.RFC || 'RFC no disponible' }}</p>
+          <p>Documento interno de compras</p>
+        </div>
+
+        <div class="document__company-address">
+          <p>{{ domicilioEmpresa }}</p>
+        </div>
+
+      </section>
+
+      <!-- DATOS DEL PROVEEDOR -->
+      <section class="document__provider">
+
+        <div class="document__provider-column">
+          <p><strong>Proveedor:</strong> {{ purchase.proveedor?.Nombre || 'No disponible' }}</p>
+          <p><strong>RFC:</strong> {{ purchase.proveedor?.RFC || 'N/A' }}</p>
+          <p><strong>Domicilio:</strong> {{ domicilioProveedor }}</p>
+          <p><strong>Teléfono:</strong> {{ purchase.proveedor?.Telefono || 'N/A' }}</p>
+          <p><strong>Ciudad:</strong> {{ purchase.proveedor?.domicilio?.Ciudad || 'N/A' }}</p>
+          <p><strong>Lugar de expedición:</strong> {{ lugarExpedicion }}</p>
+        </div>
+
+        <div class="document__provider-column">
+          <p><strong>Colonia:</strong> {{ purchase.proveedor?.domicilio?.Colonia || 'N/A' }}</p>
+          <p><strong>Estado:</strong> {{ purchase.proveedor?.domicilio?.Estado || 'N/A' }}</p>
+          <p><strong>Municipio:</strong> {{ purchase.proveedor?.domicilio?.Municipio || 'N/A' }}</p>
+          <p><strong>CP:</strong> {{ purchase.proveedor?.domicilio?.CodigoPostal || 'N/A' }}</p>
+          <p><strong>País:</strong> {{ purchase.proveedor?.domicilio?.Pais || 'N/A' }}</p>
+        </div>
+
+      </section>
+
+      <!-- CONCEPTOS -->
+      <section class="document__products">
+
+        <table>
+          <thead>
+            <tr>
+              <th class="quantity">Cantidad</th>
+              <th class="unit">Unidad</th>
+              <th>Descripción</th>
+              <th class="numeric">Valor unitario</th>
+              <th class="numeric">Importe</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (m of purchase.movimientos; track m.IDMovimiento) {
+              <tr>
+                <td class="quantity">{{ m.Cantidad }}</td>
+                <td class="unit">{{ m.UnidadMedidaProducto || 'N/A' }}</td>
+                <td>
+                  <strong>{{ m.NombreProducto }}</strong>
+                  <small>{{ m.CodigoProducto }}</small>
+                </td>
+                <td class="numeric">{{ m.Precio | currency:'MXN' }}</td>
+                <td class="numeric">{{ m.Neto | currency:'MXN' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty">
+                  Esta compra no tiene productos.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+      </section>
+
+      <!-- TOTALES -->
+      <section class="document__bottom">
+
+        <div class="document__left">
+
+          <div class="document__amount-words">
+            <h4>Importe con letra</h4>
+            <p>{{ importeConLetra }}</p>
+          </div>
+
+          <div class="document__payment">
+            <strong>Método de pago:</strong>
+            <span>No especificado</span>
+          </div>
+
+          <div class="document__confirmation">
+            <div></div>
+            <span>Firma de confirmación</span>
+          </div>
+
+        </div>
+
+        <div class="document__totals">
+
+          <div>
+            <span>Subtotal:</span>
+            <strong>{{ subtotal | currency:'MXN' }}</strong>
+          </div>
+
+          <div>
+            <span>Descuento:</span>
+            <strong>{{ descuentos | currency:'MXN' }}</strong>
+          </div>
+
+          <div>
+            <span>I.E.S.P.S.:</span>
+            <strong>—</strong>
+          </div>
+
+          <div>
+            <span>I.V.A.:</span>
+            <strong>{{ impuestos | currency:'MXN' }}</strong>
+          </div>
+
+          <div>
+            <span>Retención I.S.R.:</span>
+            <strong>—</strong>
+          </div>
+
+          <div>
+            <span>Retención I.V.A.:</span>
+            <strong>—</strong>
+          </div>
+
+          <div class="document__total">
+            <span>Total:</span>
+            <strong>{{ total | currency:'MXN' }}</strong>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- CONCEPTO Y FIRMAS -->
+      <section class="document__extra">
+
+        <div class="document__extra-title">
+          Concepto de compra
+        </div>
+
+        <div class="document__extra-content">
+          {{ purchase.Concepto || 'Sin concepto' }}
+        </div>
+
+        <div class="document__signatures">
+          <div>
+            <span>Elaboró</span>
+          </div>
+          <div>
+            <span>Autorizó</span>
+          </div>
+        </div>
+
+      </section>
+
+      <footer class="document__legal">
+        CrediHogar Mueblería · Documento interno de control de compras.
+        No representa un CFDI ni tiene validez fiscal.
+      </footer>
+
+    </div>
+
+  } @else {
+    <div class="preview__message preview__message--error">
+      No se pudo obtener la información de esta compra.
+    </div>
+  }
+
+</div>
