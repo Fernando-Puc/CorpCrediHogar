@@ -12,7 +12,7 @@ import { ActionButtonComponent } from '../../../../generic components/actionButt
 import { SafeHtmlPipe } from '../../../../../core/shared/shared/pipes/safeHtml.pipe';
 import { editIcon, trashIcon } from '../../../../../core/shared/shared/constants/icons.constants';
 
-import { Empresas, getWarehousesDto } from '../../../../../core/models/catalogs';
+import { Empresas, EmpresaSelect, getWarehousesDto } from '../../../../../core/models/catalogs';
 import { getproductsDto } from '../../../../../core/models/products';
 import { CreateTransfer, TransferMovementView } from '../../../../../core/models/transfers';
 import { ResponseGet } from '../../../../../core/models/responses';
@@ -49,7 +49,7 @@ export class Createtransfers implements OnInit {
 
   formgroup: FormGroup;
 
-  companies: Empresas[] = [];
+  companies: EmpresaSelect[] = [];
   warehouses: getWarehousesDto[] = [];
   filteredWarehouses: getWarehousesDto[] = [];
   destinationWarehouses: getWarehousesDto[] = [];
@@ -88,7 +88,7 @@ export class Createtransfers implements OnInit {
       next: (response: ResponseGet<getWarehousesDto[]>) => {
         this.warehouses = response.data;
 
-        const companiesMap = new Map<number, Empresas>();
+        const companiesMap = new Map<number, EmpresaSelect>();
 
         this.warehouses.forEach(warehouse => {
           const company = warehouse.empresa;

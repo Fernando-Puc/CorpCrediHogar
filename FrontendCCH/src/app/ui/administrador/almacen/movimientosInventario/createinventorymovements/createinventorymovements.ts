@@ -1,4 +1,4 @@
-import { Empresas, getWarehousesDto } from './../../../../../core/models/catalogs';
+import { Empresas, EmpresaSelect, getWarehousesDto } from './../../../../../core/models/catalogs';
 import { CommonModule } from '@angular/common';
 import { CreateInventoryMovement, InventoryMovementView } from './../../../../../core/models/inventorymovements';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
@@ -35,7 +35,7 @@ export class Createinventorymovements implements OnInit{
   { Nombre: 'Salida', Valor: 'Salida' }
 ];
 
-  companies: Empresas[] = [];
+  companies: EmpresaSelect[] = [];
   warehouses: getWarehousesDto[] = [];
   filteredWarehouses: getWarehousesDto[]= [];
   destinatioWarehouses: getWarehousesDto[] = [];
@@ -65,7 +65,7 @@ export class Createinventorymovements implements OnInit{
       next: (response: ResponseGet<getWarehousesDto[]>) => {
         this.warehouses = response.data;
 
-        const companiesMap = new Map<number, Empresas>();
+        const companiesMap = new Map<number, EmpresaSelect>();
         this.warehouses.forEach(warehouse => {
           const company = warehouse.empresa;
 
@@ -95,7 +95,7 @@ export class Createinventorymovements implements OnInit{
       }
     });
   }
-  
+
   onCompanyChange(): void{
     const IDEmpresa = Number(this.formgroup.get('empresa')?.value);
 
@@ -132,7 +132,7 @@ export class Createinventorymovements implements OnInit{
 
     const data: InventoryMovementDialogData = {
       products: this.products,
-      movement: index !== undefined ? this.movements[index] : undefined, 
+      movement: index !== undefined ? this.movements[index] : undefined,
     };
 
     const dialogRef = this.dialog.open(Addinventorymovement, {
@@ -158,11 +158,11 @@ export class Createinventorymovements implements OnInit{
       this.errorMessage = '';
 
       if(index !== undefined){
-        this.movements = this.movements.map((movement, i) => 
-        i === index ? result: movement); 
+        this.movements = this.movements.map((movement, i) =>
+        i === index ? result: movement);
       }else{
         this.movements = [...this.movements, result];
-      } 
+      }
 
       this.calcularTotales();
       this.changeDetectorRef.markForCheck();
