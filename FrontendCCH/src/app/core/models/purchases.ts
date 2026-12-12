@@ -48,6 +48,7 @@ export interface PurchaseDetailLineDto extends PurchaseMovementView {
   IDMovimiento: number;
 }
 
+
 export interface getPurchaseDto {
   IDCompra: number;
   Serie: string;
@@ -61,6 +62,39 @@ export interface getPurchaseDto {
   Impuestos: number;
   Total: number;
   Estado: string;
-  proveedor: { Codigo: string; Nombre: string; RFC: string } | null;
+
+  empresa?: EmpresaCompraDto | null;
+
+  proveedor: {
+    IDProveedor?: number;
+    Codigo: string;
+    Nombre: string;
+    RFC: string;
+    Telefono?: string | null;
+    domicilio?: DomicilioCompraDto | null;
+  } | null;
+
   movimientos: PurchaseDetailLineDto[];
+}
+
+
+export interface DomicilioCompraDto {
+  IDDomicilio?: number;
+  Pais?: string;
+  CodigoPostal?: string;
+  Estado?: string;
+  Municipio?: string;
+  Ciudad?: string;
+  Colonia?: string;
+  Calle?: string;
+  NumInterior?: string;
+  NumExterior?: string;
+}
+
+export interface EmpresaCompraDto {
+  IDEmpresa: number;
+  Folio: string;
+  Nombre: string;
+  RFC?: string | null;
+  domicilio?: DomicilioCompraDto | null;
 }

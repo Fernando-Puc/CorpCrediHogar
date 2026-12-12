@@ -61,28 +61,88 @@ export interface editUnidadMedidaDto{
   Nombre: string;
 }
 
-
-export interface Empresas{
-  IDEmpresa: number,
-  Folio: string,
-  Nombre: string
+export interface EmpresaSelect {
+  IDEmpresa: number;
+  Folio: string;
+  Nombre: string;
 }
 
-export interface createCompanieDto{
-  Folio: string,
-  Nombre: string
+
+export interface Empresas {
+  IDEmpresa: number;
+  Folio: string;
+  Nombre: string;
+  RFC: string | null;
+domicilio: {
+  IDDomicilio: number;
+  Pais: string;
+  CodigoPostal: string;
+  Estado: string;
+  Municipio: string;
+  Ciudad: string;
+  Colonia: string;
+  Calle: string;
+  NumInterior: string;
+  NumExterior: string;
+} | null;
+
+
 }
 
-export interface getEmpresaDto{
-  IDEmpresa:number,
-  Folio: string,
-  Nombre: string
+export interface createCompanieDto {
+  Folio: string;
+  Nombre: string;
+  RFC?: string | null;
+  domicilio:{
+    Pais: string,
+    CodigoPostal: string,
+    Estado: string,
+    Municipio: string,
+    Ciudad: string,
+    Colonia: string,
+    Calle: string,
+    NumInterior: string,
+    NumExterior: string,
+},
+
 }
 
-export interface editEmpresaDto{
-  IDEmpresa:number,
-  Folio: string,
-  Nombre: string
+export interface getEmpresaDto {
+  IDEmpresa: number;
+  Folio: string;
+  Nombre: string;
+  RFC: string | null;
+  domicilio: {
+    IDDomicilio: number;
+    Pais: string;
+    CodigoPostal: string;
+    Estado: string;
+    Municipio: string;
+    Ciudad: string;
+    Colonia: string;
+    Calle: string;
+    NumInterior: string;
+    NumExterior: string;
+  } | null;
+}
+
+export interface editEmpresaDto {
+  IDEmpresa: number;
+  Folio: string;
+  Nombre: string;
+  RFC?: string | null;
+  domicilio:{
+    IDDomicilio:number,
+    Pais: string,
+    CodigoPostal: string,
+    Estado: string,
+    Municipio: string,
+    Ciudad: string,
+    Colonia: string,
+    Calle: string,
+    NumInterior: string,
+    NumExterior: string,
+  },
 }
 
 //Search for CP

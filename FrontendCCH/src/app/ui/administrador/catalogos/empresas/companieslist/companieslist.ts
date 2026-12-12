@@ -90,9 +90,10 @@ export class Companieslist implements OnInit{
   }
 
 
-  filterCompanies(term: string): void{
+  filterCompanies(term: string): void {
     const normalizedTerm = term.trim().toLowerCase();
-    if (!normalizedTerm){
+
+    if (!normalizedTerm) {
       this.filteredCompanies = [...this.companies];
       this.pageIndex = 0;
       this.updatePagination();
@@ -102,10 +103,12 @@ export class Companieslist implements OnInit{
     this.filteredCompanies = this.companies.filter(companie => {
       const companieValues = [
         companie.Folio,
-        companie.Nombre
+        companie.Nombre,
+        companie.RFC
       ];
+
       return companieValues.some(value => {
-        return String(value ?? ''). toLowerCase().includes(normalizedTerm);
+        return String(value ?? '').toLowerCase().includes(normalizedTerm);
       });
     });
 
@@ -159,38 +162,13 @@ export class Companieslist implements OnInit{
   }
 
   navigateToAddNew(): void{
-    const dialogRef = this.dialog.open(Createcompanie, {
-      width: '800px',
-      maxWidth: '90vw',
-      disableClose: true,
-    });
-
-    dialogRef.afterClosed().subscribe(result =>{
-      if(result){
-        this.getAllCompanies();
-      }
-    });
+    this.router.navigate(['/administrador/catalogs/crearempresa'])
   }
 
-  editCompanie(IDEmpresa:number): void {
-  const dialogref = this.dialog.open(Editcompanie, {
-    width: '800px',
-    maxWidth: '90vw',
-    height: 'auto',
-    disableClose: true,
-
-    data: {
-      IDEmpresa: IDEmpresa
-    }
-  });
-
-  dialogref.afterClosed().subscribe(resp => {
-
-    if (resp) {
-      this.getAllCompanies();
-    }
-  });
+  editCompanie(IDEmpresa: number): void{
+    this.router.navigate(['/administrador/catalogs/editarempresa', IDEmpresa])
   }
+
 
   deleteCompanie(IDEmpresa: number): void{
     const dialogRef = this.dialog.open(ConfirmDeleteComponent, {

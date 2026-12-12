@@ -26,11 +26,33 @@ class ComprasController extends Controller
         return ResponseHelper::success($compras, 'Compras obtenidas correctamente');
     }
 
+
     //Ver Compra
     public function VerCompra($id)
     {
-        $compra = Compras::with(['proveedor', 'detalle.producto.unidadMedida', 'detalle.almacen'])
-            ->findOrFail($id);
+        $compra = Compras::with([
+            'proveedor.domicilio',
+            'detalle.producto.unidadMedida',
+            'detalle.almacen.empresa.domicilio'
+        ])->findOrFail($id);
+
+        // Obtener la empresa emisora desde el primer almacén.
+        $primerMovimiento = $compra->detalle->first();
+
+        $empresa = $primerMovimiento?->almacen?->empresa;
+
+        // Verificar que todos los almacenes pertenezcan a la misma empresa.
+        $empresasCompra = $compra->detalle
+            ->map(fn($d) => $d->almacen?->IDEmpresa)
+            ->filter()
+            ->unique();
+
+        if ($empresasCompra->count() > 1) {
+            return ResponseHelper::error(
+                'La compra contiene almacenes de diferentes empresas.',
+                400
+            );
+        }
 
         $compraFormateada = [
             'IDCompra' => $compra->IDCompra,
@@ -45,11 +67,48 @@ class ComprasController extends Controller
             'Impuestos' => (float) $compra->Impuestos,
             'Total' => (float) $compra->Total,
             'Estado' => $compra->Estado,
+
+            // Empresa emisora
+            'empresa' => $empresa ? [
+                'IDEmpresa' => $empresa->IDEmpresa,
+                'Folio' => $empresa->Folio,
+                'Nombre' => $empresa->Nombre,
+                'RFC' => $empresa->RFC,
+                'domicilio' => $empresa->domicilio ? [
+                    'IDDomicilio' => $empresa->domicilio->IDDomicilio,
+                    'Pais' => $empresa->domicilio->Pais,
+                    'CodigoPostal' => $empresa->domicilio->CodigoPostal,
+                    'Estado' => $empresa->domicilio->Estado,
+                    'Municipio' => $empresa->domicilio->Municipio,
+                    'Ciudad' => $empresa->domicilio->Ciudad,
+                    'Colonia' => $empresa->domicilio->Colonia,
+                    'Calle' => $empresa->domicilio->Calle,
+                    'NumInterior' => $empresa->domicilio->NumInterior,
+                    'NumExterior' => $empresa->domicilio->NumExterior,
+                ] : null,
+            ] : null,
+
+            // Proveedor receptor
             'proveedor' => $compra->proveedor ? [
+                'IDProveedor' => $compra->proveedor->IDProveedor,
                 'Codigo' => $compra->proveedor->Codigo,
                 'Nombre' => $compra->proveedor->Nombre,
                 'RFC' => $compra->proveedor->RFC,
+                'domicilio' => $compra->proveedor->domicilio ? [
+                    'IDDomicilio' => $compra->proveedor->domicilio->IDDomicilio,
+                    'Pais' => $compra->proveedor->domicilio->Pais,
+                    'CodigoPostal' => $compra->proveedor->domicilio->CodigoPostal,
+                    'Estado' => $compra->proveedor->domicilio->Estado,
+                    'Municipio' => $compra->proveedor->domicilio->Municipio,
+                    'Ciudad' => $compra->proveedor->domicilio->Ciudad,
+                    'Colonia' => $compra->proveedor->domicilio->Colonia,
+                    'Calle' => $compra->proveedor->domicilio->Calle,
+                    'NumInterior' => $compra->proveedor->domicilio->NumInterior,
+                    'NumExterior' => $compra->proveedor->domicilio->NumExterior,
+                ] : null,
             ] : null,
+
+            // Movimientos
             'movimientos' => $compra->detalle->map(fn($d) => [
                 'IDMovimiento' => $d->IDMovimiento,
                 'IDProducto' => $d->IDProducto,
@@ -70,7 +129,10 @@ class ComprasController extends Controller
             ])->values(),
         ];
 
-        return ResponseHelper::success($compraFormateada, 'Detalles de compra obtenidos correctamente');
+        return ResponseHelper::success(
+            $compraFormateada,
+            'Detalles de compra obtenidos correctamente'
+        );
     }
 
 

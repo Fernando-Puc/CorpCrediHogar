@@ -1,4 +1,4 @@
-import { getEmpresaDto, getWarehouseDto } from './../../../../../core/models/catalogs';
+import { EmpresaSelect, getEmpresaDto, getWarehouseDto } from './../../../../../core/models/catalogs';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
@@ -42,7 +42,7 @@ export class Createpurchases implements OnInit {
   formgroup: FormGroup;
   providers: getProvidersDto[] = [];
   products: getproductsDto[] = [];
-  companies: getEmpresaDto[] = [];
+  companies: EmpresaSelect[] = [];
   warehouses: getWarehousesDto[] = [];
   movimientos: PurchaseMovementView[] = [];
   filteredWarehouses: getWarehousesDto[] = [];
