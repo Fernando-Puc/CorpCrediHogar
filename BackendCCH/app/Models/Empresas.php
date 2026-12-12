@@ -8,14 +8,24 @@ class Empresas extends Model
 {
     protected $table = 'empresas';
 
-    protected $primaryKey= 'IDEmpresa';
+    protected $primaryKey = 'IDEmpresa';
 
-    protected $fillable= [
+    protected $fillable = [
         'Folio',
         'Nombre',
+        'RFC',
+        'IDDomicilio',
     ];
 
     protected $keyType = 'int';
     public $timestamps = true;
 
+    public function domicilio()
+    {
+        return $this->belongsTo(
+            Domicilios::class,
+            'IDDomicilio',
+            'IDDomicilio'
+        );
+    }
 }
