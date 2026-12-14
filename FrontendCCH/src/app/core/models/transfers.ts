@@ -19,6 +19,11 @@ export interface getTransfersdto {
     IDSucursal: number;
     Codigo: string;
     Nombre: string;
+    sucursal?: {
+    IDSucursal: number;
+    Codigo: string;
+    Nombre: string;
+  };
   };
 
   almacen_destino?: {
@@ -27,11 +32,19 @@ export interface getTransfersdto {
     IDSucursal: number;
     Codigo: string;
     Nombre: string;
+    sucursal?: {
+    IDSucursal: number;
+    Codigo: string;
+    Nombre: string;
+  };
   };
 
   empresa?: {
   IDEmpresa: number;
   Nombre: string;
+  Folio: string;
+  RFC?:string | null;
+  domicilio?: DomiciliotransferDto | null
 };
 
   detalle?: TransferDetail[];
@@ -74,4 +87,17 @@ export interface CreateTransfer {
     IDProducto: number;
     Cantidad: number;
   }[];
+}
+
+export interface DomiciliotransferDto {
+  IDDomicilio?: number;
+  Pais?: string;
+  CodigoPostal?: string;
+  Estado?: string;
+  Municipio?: string;
+  Ciudad?: string;
+  Colonia?: string;
+  Calle?: string;
+  NumInterior?: string;
+  NumExterior?: string;
 }

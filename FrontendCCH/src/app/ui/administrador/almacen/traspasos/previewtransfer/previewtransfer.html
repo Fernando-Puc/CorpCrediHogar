@@ -1,0 +1,173 @@
+
+<div class="preview">
+
+  <div class="preview__actions">
+    <button mat-stroked-button mat-dialog-close>
+      <mat-icon>close</mat-icon>
+      Cerrar
+    </button>
+
+    <div class="excel-column">
+      <button
+        type="button"
+        class="excel-icon-btn"
+        (click)="printTransfer()"
+        title="Imprimir"
+        aria-label="Imprimir">
+        <i class="bi bi-file-earmark-pdf-fill"></i>
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="preview__message">
+      Cargando información del traspaso...
+    </div>
+  } @else if (transfer) {
+
+    <div class="document">
+
+      <!-- ENCABEZADO -->
+      <header class="document__header">
+
+        <div class="document__brand">
+          <div class="document__logo">
+            <img src="assets/image/logo_factura.png" alt="CrediHogar">
+          </div>
+        </div>
+
+        <div class="document__title">
+          <h2>Traspasos</h2>
+
+          <div class="document__header-data">
+            <p><strong>Folio:</strong> {{ transfer.Folio }}</p>
+            <p><strong>Serie:</strong> {{ transfer.Serie || 'N/A' }}</p>
+            <p><strong>Fecha:</strong> {{ fechaTraspaso }}</p>
+          </div>
+        </div>
+
+      </header>
+
+      <!-- DATOS DE LA EMPRESA -->
+      <section class="document__company">
+
+        <div class="document__company-name">
+          <h1>{{ transfer.empresa?.Nombre || 'CrediHogar Mueblería' }}</h1>
+          <p>{{ transfer.empresa?.RFC || 'RFC no disponible' }}</p>
+          <p>Documento interno de traspasos</p>
+        </div>
+
+        <div class="document__company-address">
+          <p>{{ domicilioEmpresa }}</p>
+        </div>
+
+      </section>
+
+
+      <!-- DATOS DE LOS ALMACENES -->
+      <section class="document__warehouses">
+
+        <div class="document__warehouse-column">
+          <h3>ORIGEN</h3>
+          <p><strong>Sucursal</strong> {{ transfer.almacen_origen?.sucursal?.Nombre }}</p>
+          <p><strong>Nombre:</strong> {{ transfer.almacen_origen?.Nombre || 'No disponible' }}</p>
+        </div>
+
+        <div class="document__warehouse-column">
+          <h3>DESTINO</h3>
+          <p><strong>Sucursal:</strong> {{ transfer.almacen_destino?.sucursal?.Nombre }}</p>
+          <p><strong>Nombre:</strong> {{ transfer.almacen_destino?.Nombre || 'No disponible' }}</p>
+        </div>
+
+      </section>
+
+      <!-- CONCEPTOS -->
+      <section class="document__products">
+
+        <table>
+          <thead>
+            <tr>
+              <th class="quantity">Cantidad</th>
+              <th class="unit">Unidad</th>
+              <th>Descripción</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (m of transfer.detalle; track m.IDMovimiento) {
+              <tr>
+                <td class="quantity">{{ m.Cantidad | number:'1.2-2' }}</td>
+                <td class="unit">{{ m.producto?.unidad_medida?.Nombre || 'N/A' }}</td>
+                <td class="document__product-description">
+                  <strong>{{ m.producto?.Nombre }}</strong>
+                  <small>{{ m.producto?.Codigo }}</small>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty">
+                  Este traspaso no tiene productos.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+      </section>
+
+      <!-- RESUMEN -->
+      <section class="document__bottom">
+
+        <div class="document__left">
+
+        </div>
+
+        <div class="document__totals">
+          <div class="document__payment">
+            <span>Estado:</span>
+            <strong>{{ transfer.Estado || 'N/A' }}</strong>
+          </div>
+          <div>
+            <span>Total de unidades:</span>
+            <strong>{{ totalUnidades | number:'1.2-2' }}</strong>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- CONCEPTO Y FIRMAS -->
+      <section class="document__extra">
+
+        <div class="document__extra-title">
+          Concepto del traspaso
+        </div>
+
+        <div class="document__extra-content">
+          {{ transfer.Concepto || 'Sin concepto' }}
+        </div>
+
+        <div class="document__signatures">
+          <div>
+            <span>Entrega · Almacén de origen</span>
+          </div>
+          <div>
+            <span>Recibe · Almacén de destino</span>
+          </div>
+        </div>
+
+      </section>
+
+      <footer class="document__legal">
+        CrediHogar Mueblería · Documento interno de control de traspasos.
+        No representa un CFDI ni tiene validez fiscal.
+      </footer>
+
+    </div>
+
+  } @else {
+    <div class="preview__message preview__message--error">
+      No se pudo obtener la información de este traspaso.
+    </div>
+  }
+
+</div>

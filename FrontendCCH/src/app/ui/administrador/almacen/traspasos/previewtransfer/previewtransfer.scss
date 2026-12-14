@@ -1,0 +1,700 @@
+
+.preview {
+  padding: 20px;
+  background: #f1f3f5;
+  min-height: 100%;
+}
+
+.preview__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 auto 20px;
+  max-width: 900px;
+}
+
+.preview__message {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 30px;
+  text-align: center;
+  background: white;
+  border-radius: 10px;
+}
+
+.preview__message--error {
+  color: #dc3545;
+}
+
+.document {
+  width: 100%;
+  max-width: 900px;
+  min-height: 1050px;
+  margin: 0 auto;
+  padding: 30px;
+  background: white;
+  color: #343a40;
+  font-family: Arial, Helvetica, sans-serif;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.10);
+  box-sizing: border-box;
+}
+
+/* ENCABEZADO */
+
+.document__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.document__logo {
+  width: 170px;
+  height: 55px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-left: 50px;
+  margin-top: 20px;
+
+  img {
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
+  }
+}
+
+.document__title {
+  width: 38%;
+  text-align: center;
+
+  h2 {
+    margin: 0 0 10px;
+    padding: 7px;
+    background: #e60000;
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+  }
+}
+
+.document__header-data {
+  text-align: left;
+  padding-left: 25%;
+
+  p {
+    margin: 4px 0;
+    font-size: 12px;
+  }
+}
+
+/* EMPRESA */
+
+.document__company {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+  min-height: 105px;
+  padding: 13px 25px;
+  background: #e60000;
+  color: white;
+  box-sizing: border-box;
+}
+
+.document__company-name {
+  min-width: 0;
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  p {
+    margin: 5px 0;
+    font-size: 12px;
+  }
+}
+
+.document__company-address {
+  display: flex;
+  align-items: center;
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+}
+
+/* ALMACENES */
+
+.document__warehouses {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 25px;
+  padding: 15px 25px 20px;
+}
+
+.document__warehouse-column {
+  min-width: 0;
+
+  h3 {
+    margin: 0 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #ced4da;
+    color: #e60000;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 5px 0;
+    font-size: 10.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    display: inline-block;
+    min-width: 95px;
+    color: #343a40;
+  }
+}
+
+/* PRODUCTOS */
+
+.document__products {
+  margin-top: 5px;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  thead {
+    display: table-header-group;
+    visibility: visible;
+    background: #e60000;
+    color: white;
+  }
+
+  thead tr {
+    display: table-row;
+  }
+
+  th {
+    display: table-cell;
+    visibility: visible;
+    opacity: 1;
+    height: auto;
+    padding: 10px 7px;
+    border: 1px solid #343a40;
+    background: #e60000;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  th:nth-child(2) {
+    background: #ffff66;
+    color: #343a40;
+  }
+
+  td {
+    height: 35px;
+    padding: 7px;
+    border: 1px solid #343a40;
+    font-size: 11px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+
+  .quantity {
+    width: 14%;
+    text-align: right;
+  }
+
+  .unit {
+    width: 15%;
+    text-align: center;
+  }
+
+  th:nth-child(3) {
+    width: 43%;
+  }
+
+  .numeric {
+    width: 28%;
+    text-align: center;
+  }
+
+  td strong {
+    display: block;
+  }
+
+  .empty {
+    padding: 20px;
+    text-align: center;
+    color: #868e96;
+  }
+}
+
+/* RESUMEN */
+
+.document__bottom {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 30px;
+  margin-top: 55px;
+}
+
+.document__left {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.document__amount-words {
+  border: 1px solid #343a40;
+
+  h4 {
+    margin: 0;
+    padding: 5px;
+    background: #ffff66;
+    border-bottom: 1px solid #343a40;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  p {
+    min-height: 25px;
+    margin: 0;
+    padding: 8px;
+    font-size: 11px;
+  }
+}
+
+.document__payment {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+}
+
+.document__confirmation {
+  width: 180px;
+  margin: 15px auto 0;
+  text-align: center;
+
+  div {
+    height: 1px;
+    background: #343a40;
+  }
+
+  span {
+    display: block;
+    margin-top: 5px;
+    font-size: 10px;
+  }
+}
+
+.document__totals {
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 7px 0;
+    font-size: 12px;
+  }
+
+  strong {
+    white-space: nowrap;
+  }
+
+  .document__total {
+    margin-top: 8px;
+    padding: 10px;
+    background: #e60000;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+/* CONCEPTO Y FIRMAS */
+
+.document__extra {
+  margin-top: 25px;
+  border: 1px solid #343a40;
+}
+
+.document__extra-title {
+  padding: 8px;
+  background: #e60000;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.document__extra-content {
+  min-height: 65px;
+  padding: 10px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.document__signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  padding: 35px 50px 15px;
+
+  div {
+    border-top: 1px solid #343a40;
+    padding-top: 7px;
+    text-align: center;
+  }
+
+  span {
+    font-size: 10px;
+  }
+}
+
+.document__legal {
+  margin-top: 25px;
+  padding-top: 10px;
+  border-top: 1px solid #dee2e6;
+  color: #868e96;
+  font-size: 9px;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .preview {
+    padding: 10px;
+  }
+
+  .document {
+    padding: 18px;
+    overflow-x: auto;
+  }
+
+  .document__header {
+    align-items: center;
+  }
+
+  .document__logo {
+    width: 120px;
+    margin-left: 0;
+
+    img {
+      width: 110px;
+      height: 110px;
+    }
+  }
+
+  .document__title {
+    width: 50%;
+  }
+
+  .document__header-data {
+    padding-left: 5%;
+  }
+
+  .document__company,
+  .document__warehouses,
+  .document__bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .document__company-name h1 {
+    white-space: normal;
+  }
+
+  .document__products {
+    overflow-x: auto;
+
+    table {
+      min-width: 650px;
+    }
+  }
+}
+
+/* IMPRESIÓN Y PDF */
+
+@media print {
+
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  body {
+    overflow: visible !important;
+  }
+
+  .preview {
+    width: 100%;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  .preview__actions,
+  .preview__message {
+    display: none !important;
+  }
+
+  .document {
+    width: 100%;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    box-sizing: border-box;
+  }
+
+  .document__header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 20px;
+    margin-bottom: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* LOGOTIPO: CONSERVAR DIMENSIONES ORIGINALES */
+
+  .document__logo {
+    width: 170px !important;
+    height: 55px !important;
+    min-width: 170px !important;
+    margin-left: 50px !important;
+    margin-top: 30px !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+
+    img {
+      display: block !important;
+      width: 140px !important;
+      height: 140px !important;
+      max-width: none !important;
+      max-height: none !important;
+      object-fit: contain !important;
+    }
+  }
+
+  .document__title {
+    width: 38% !important;
+    flex-shrink: 0;
+  }
+
+  .document__header-data {
+    padding-left: 25% !important;
+  }
+
+  .document__company {
+    display: grid !important;
+    grid-template-columns: 1.15fr 1fr !important;
+    min-height: 0;
+    padding: 10px 20px;
+    margin-bottom: 8px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .document__company-name h1 {
+    font-size: 18px !important;
+    white-space: nowrap !important;
+  }
+
+  .document__warehouses {
+    display: grid !important;
+    grid-template-columns: 1.1fr 1fr !important;
+    gap: 15px;
+    padding: 8px 20px 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .document__warehouse-column p {
+    margin: 3px 0;
+    font-size: 10.5px !important;
+    line-height: 1.5 !important;
+  }
+
+  .document__warehouse-column strong {
+    min-width: 95px !important;
+  }
+
+  .document__products {
+    margin-top: 5px;
+    overflow: visible !important;
+
+    table {
+      width: 100% !important;
+      min-width: 0 !important;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+
+    thead {
+      display: table-header-group !important;
+      visibility: visible !important;
+      background: #e60000 !important;
+      color: white !important;
+    }
+
+    thead tr {
+      display: table-row !important;
+    }
+
+    th {
+      display: table-cell !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      height: auto !important;
+      padding: 7px 5px !important;
+      border: 1px solid #343a40 !important;
+      background: #e60000 !important;
+      color: white !important;
+      font-size: 10px !important;
+      font-weight: 600 !important;
+      text-align: center !important;
+    }
+
+    th:nth-child(2) {
+      background: #ffff66 !important;
+      color: #343a40 !important;
+    }
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    td {
+      padding: 5px !important;
+    }
+  }
+
+  .document__bottom {
+    display: grid !important;
+    grid-template-columns: 1fr 260px !important;
+    gap: 20px;
+    margin-top: 20px;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .document__left {
+    gap: 15px;
+  }
+
+  .document__amount-words,
+  .document__totals {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .document__extra {
+    margin-top: 15px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .document__signatures {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 40px;
+    padding: 25px 35px 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .document__legal {
+    margin-top: 15px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* BOTÓN PDF */
+
+.excel-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+  padding: 0;
+
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  position: relative;
+  left: 10px;
+  top: -5px;
+  background-color: white;
+  color: #dc3545;
+  font-size: 22px;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: #dc3545;
+    color: white;
+    border-color: #dc3545;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.document__product-description {
+  strong {
+    display: block;
+    font-size: 11px;
+    font-weight: bold;
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+    font-size: 9px;
+    color: #6c757d;
+  }
+}

@@ -111,7 +111,6 @@ class AlmacenesController extends Controller
 
         $validator = Validator::make($request->all(), [
 
-            'Codigo' => 'required|string|max:100|unique:almacenes,Codigo',
             'Nombre' => 'required|string|max:255'
         ]);
 

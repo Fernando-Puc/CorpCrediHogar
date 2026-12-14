@@ -5,6 +5,8 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { getTransfersdto } from '../../../../../core/models/transfers';
 import { TransfersService } from '../../../../../core/services/transfers.service';
+import { MatDialog } from '@angular/material/dialog';
+import { PreviewTransfer } from '../previewtransfer/previewtransfer';
 
 @Component({
   selector: 'app-viewtransfer',
@@ -15,7 +17,7 @@ import { TransfersService } from '../../../../../core/services/transfers.service
 export class Viewtransfer implements OnInit {
   public transfer?: getTransfersdto;
 
-  constructor(@Inject(MAT_DIALOG_DATA) public IDTraspaso: number, private transfers: TransfersService, private ChangeDetectorRef: ChangeDetectorRef){}
+  constructor(@Inject(MAT_DIALOG_DATA) public IDTraspaso: number, private transfers: TransfersService, private ChangeDetectorRef: ChangeDetectorRef, private dialog: MatDialog){}
 
     ngOnInit() {
     this.transfers.getTransfer(this.IDTraspaso).subscribe(obj=>{
@@ -26,5 +28,16 @@ export class Viewtransfer implements OnInit {
 
   isCancelled(estado?: string | null) : boolean {
     return String(estado ?? '').toLowerCase() === 'cancelado';
+  }
+
+  previewTransfer(): void {
+    this.dialog.open(PreviewTransfer, {
+      width: '1100px',
+      maxWidth: '95vw',
+      height: '95vh',
+      maxHeight: '95vh',
+      data: this.IDTraspaso,
+      panelClass: 'preview-transfer-dialog'
+    });
   }
 }
