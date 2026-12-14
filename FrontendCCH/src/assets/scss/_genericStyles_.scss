@@ -254,15 +254,15 @@ td {
 .input-group {
   position: relative;
   border-radius: 10px;
-  border: 1px solid var(--purple);
+  border: 1px solid var(--soft-gray);
   display: flex;
   overflow: hidden;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .input-group:focus-within {
-  border-color: var(--purple);
-  box-shadow: 0 0 0 0.2rem rgba(131, 58, 180, 0.25);
+  border-color: var(--red);
+  box-shadow: 0 0 0 0.1rem red;
 }
 
 .filter {
@@ -274,6 +274,8 @@ td {
   width: 100%;
   padding-left: 30px;
   border-radius: 0;
+  border-color: var(--red);
+  box-shadow: 0 0 0 0.2rem var(--red)
 }
 
 .filter:focus {
