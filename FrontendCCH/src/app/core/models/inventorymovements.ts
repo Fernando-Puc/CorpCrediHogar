@@ -14,6 +14,8 @@ export interface getInventoryMovementDto {
   empresa?: {
     IDEmpresa: number;
     Nombre: string;
+    RFC: string;
+    domicilio: DomicilioMovement | null
   };
 
   almacen?: {
@@ -67,4 +69,17 @@ export interface InventoryMovementView {
   NombreProducto: string;
   UnidadMedidaProducto: string;
   Cantidad: number;
+}
+
+export interface DomicilioMovement {
+  IDDomicilio?: number;
+  Pais?: string;
+  CodigoPostal?: string;
+  Estado?: string;
+  Municipio?: string;
+  Ciudad?: string;
+  Colonia?: string;
+  Calle?: string;
+  NumInterior?: string;
+  NumExterior?: string;
 }

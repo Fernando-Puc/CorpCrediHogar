@@ -39,7 +39,7 @@ class MovimientosInventarioController extends Controller
     {
         try {
             $movimiento = MovimientosInventario::with([
-                'empresa',
+                'empresa.domicilio',
                 'almacen.sucursal',
                 'detalle.producto.unidadMedida',
             ])->find($id);

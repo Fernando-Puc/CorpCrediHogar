@@ -1,0 +1,207 @@
+
+<div class="preview">
+
+  <div class="preview__actions">
+    <button mat-stroked-button mat-dialog-close>
+      <mat-icon>close</mat-icon>
+      Cerrar
+    </button>
+
+    <div class="excel-column">
+      <button
+        type="button"
+        class="excel-icon-btn"
+        (click)="printMovement()"
+        title="Imprimir"
+        aria-label="Imprimir">
+        <i class="bi bi-file-earmark-pdf-fill"></i>
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="preview__message">
+      Cargando información del movimiento...
+    </div>
+  } @else if (movement) {
+
+    <div class="document">
+
+      <!-- ENCABEZADO -->
+      <header class="document__header">
+
+        <div class="document__brand">
+          <div class="document__logo">
+            <img src="assets/image/logo_factura.png" alt="CrediHogar">
+          </div>
+        </div>
+
+        <div class="document__title">
+          <h2>Movimientos de inventario</h2>
+
+          <div class="document__header-data">
+            <p><strong>Folio:</strong> {{ movement.Folio }}</p>
+            <p><strong>Serie:</strong> {{ movement.Serie || 'N/A' }}</p>
+            <p><strong>Fecha:</strong> {{ fechaMovimiento }}</p>
+          </div>
+        </div>
+
+      </header>
+
+      <!-- DATOS DE LA EMPRESA -->
+
+      <section class="document__company">
+
+        <div class="document__company-name">
+          <h1>{{ movement.empresa?.Nombre || 'CrediHogar Mueblería' }}</h1>
+          <p>{{ movement.empresa?.RFC || 'RFC no disponible' }}</p>
+          <p>Documento interno de movimientos de inventario</p>
+        </div>
+
+        <div class="document__company-address">
+          <p>{{ domicilioEmpresa }}</p>
+        </div>
+
+      </section>
+
+      <!-- DATOS DEL ALMACÉN -->
+      <section class="document__warehouses">
+
+        <div class="document__warehouse-column">
+          <h3>DATOS DEL ALMACÉN</h3>
+
+          <p>
+            <strong>Sucursal:</strong>
+            {{ movement.almacen?.sucursal?.Nombre || 'No disponible' }}
+          </p>
+
+          <p>
+            <strong>Almacén:</strong>
+            {{ movement.almacen?.Nombre || 'No disponible' }}
+          </p>
+
+          <p>
+            <strong>Código:</strong>
+            {{ movement.almacen?.Codigo || 'No disponible' }}
+          </p>
+        </div>
+
+        <div class="document__warehouse-column">
+          <h3>INFORMACIÓN DEL MOVIMIENTO</h3>
+
+          <p>
+            <strong>Tipo:</strong>
+            {{ movement.TipoMovimiento || 'N/A' }}
+          </p>
+
+          <p>
+            <strong>Estado:</strong>
+            {{ movement.Estado || 'N/A' }}
+          </p>
+
+          <p>
+            <strong>Fecha:</strong>
+            {{ fechaMovimiento }}
+          </p>
+        </div>
+
+      </section>
+
+      <!-- PRODUCTOS -->
+      <section class="document__products">
+
+        <table>
+          <thead>
+            <tr>
+              <th class="quantity">Cantidad</th>
+              <th class="unit">Unidad</th>
+              <th>Descripción</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (m of movement.detalle || []; track m.IDMovimientoInventario) {
+              <tr>
+                <td class="quantity">
+                  {{ m.Cantidad | number:'1.2-2' }}
+                </td>
+
+                <td class="unit">
+                  {{ m.producto?.unidad_medida?.Nombre || 'N/A' }}
+                </td>
+
+                <td class="document__product-description">
+                  <strong>{{ m.producto?.Nombre || 'Producto no disponible' }}</strong>
+                  <small>{{ m.producto?.Codigo || '' }}</small>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="empty">
+                  Este movimiento de inventario no tiene productos.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+      </section>
+
+    <!-- RESUMEN -->
+      <section class="document__bottom">
+
+        <div class="document__left">
+
+        </div>
+
+        <div class="document__totals">
+          <div class="document__payment">
+            <span>Estado:</span>
+            <strong>{{ movement.Estado || 'N/A' }}</strong>
+          </div>
+          <div>
+            <span>Total de unidades:</span>
+            <strong>{{ totalUnidades | number:'1.2-2' }}</strong>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- NOTAS Y CONCEPTO -->
+      <section class="document__extra">
+
+        <div class="document__extra-title document__extra-title--notes">
+          Notas
+        </div>
+
+        <div class="document__extra-content document__extra-content--notes">
+          <p>{{ movement.Notas || 'Sin notas adicionales' }}</p>
+        </div>
+
+        <div class="document__signatures">
+          <div>
+            <span>Elaboró</span>
+          </div>
+
+          <div>
+            <span>Autorizó</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PIE -->
+      <footer class="document__legal">
+        CrediHogar Mueblería · Documento interno de control de inventarios.
+        No representa un CFDI ni tiene validez fiscal.
+      </footer>
+
+    </div>
+
+  } @else {
+    <div class="preview__message preview__message--error">
+      No se pudo obtener la información de este movimiento.
+    </div>
+  }
+
+</div>
