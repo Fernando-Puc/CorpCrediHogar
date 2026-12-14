@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import { ConfirmDeleteComponent } from '../../../../dialog/confirm-delete/confirm-delete.component';
 import { CANCEL_DIALOG_COMPRA, DELETE_DIALOG_COMPRA } from '../../../../../core/models/dialog';
 import { Viewpurchases } from '../viewpurchases/viewpurchases';
-// import { Viewpurchase } from '../viewpurchase/viewpurchase';  // siguiente componente
+import * as XLSX from 'xlsx-js-style';
 
 @Component({
   selector: 'app-purchaseslist',
@@ -197,5 +197,236 @@ export class Purchaseslist implements OnInit {
         });
       }
     });
+  }
+
+    exportToExcel(): void {
+    if (this.filteredPurchases.length === 0) {
+      return;
+    }
+
+    const purchasesData = this.filteredPurchases.map(purchase => ({
+      ID: purchase.IDCompra ?? '',
+      Fecha: purchase.FechaRegistro ?? '',
+      Serie: purchase.Serie ?? '',
+      Folio: purchase.Folio ?? '',
+      'Razón social': purchase.proveedor?.Nombre ?? '',
+      Concepto: purchase.Concepto ?? '',
+      Total: Number(purchase.Total ?? 0),
+      Estado: purchase.Estado ?? ''
+    }));
+
+    const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet([
+      ['SISTEMA CREDIHOGAR'],
+      ['REPORTE DE COMPRAS'],
+      ['Listado general de compras registradas'],
+      [`Fecha de generación: ${new Date().toLocaleDateString('es-MX')}`],
+      [],
+      Object.keys(purchasesData[0])
+    ]);
+
+    // Agregar los registros a partir de la fila 7.
+    XLSX.utils.sheet_add_json(worksheet, purchasesData, {
+      origin: 'A7',
+      skipHeader: true
+    });
+
+    // Combinar celdas del encabezado.
+    worksheet['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } },
+      { s: { r: 3, c: 0 }, e: { r: 3, c: 7 } }
+    ];
+
+    // Ancho de columnas.
+    worksheet['!cols'] = [
+      { wch: 10 },
+      { wch: 18 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 35 },
+      { wch: 35 },
+      { wch: 18 },
+      { wch: 18 }
+    ];
+
+    // Estilo general del encabezado.
+    const titleStyle = {
+      font: {
+        bold: true,
+        color: { rgb: 'FFFFFF' },
+        sz: 14
+      },
+      fill: {
+        fgColor: { rgb: 'FF5252' }
+      },
+      alignment: {
+        horizontal: 'center',
+        vertical: 'center'
+      }
+    };
+
+    // Estilo del título principal.
+    if (worksheet['A1']) {
+      worksheet['A1'].s = {
+        ...titleStyle,
+        font: {
+          bold: true,
+          color: { rgb: 'FFFFFF' },
+          sz: 16
+        }
+      };
+    }
+
+    // Estilo del subtítulo.
+    if (worksheet['A2']) {
+      worksheet['A2'].s = titleStyle;
+    }
+
+    // Estilo de descripción.
+    if (worksheet['A3']) {
+      worksheet['A3'].s = {
+        font: {
+          italic: true,
+          color: { rgb: '666666' },
+          sz: 11
+        },
+        alignment: {
+          horizontal: 'center',
+          vertical: 'center'
+        }
+      };
+    }
+
+    // Estilo de fecha de generación.
+    if (worksheet['A4']) {
+      worksheet['A4'].s = {
+        font: {
+          color: { rgb: '666666' },
+          sz: 10
+        },
+        alignment: {
+          horizontal: 'right',
+          vertical: 'center'
+        }
+      };
+    }
+
+    // Estilo de encabezados de tabla.
+    const headerRow = 5;
+
+    for (let col = 0; col < 8; col++) {
+      const cellAddress = XLSX.utils.encode_cell({
+        r: headerRow,
+        c: col
+      });
+
+      if (worksheet[cellAddress]) {
+        worksheet[cellAddress].s = {
+          font: {
+            bold: true,
+            color: { rgb: 'FFFFFF' },
+            sz: 11
+          },
+          fill: {
+            fgColor: { rgb: 'FF5252' }
+          },
+          alignment: {
+            horizontal: 'center',
+            vertical: 'center',
+            wrapText: true
+          },
+          border: {
+            top: { style: 'thin', color: { rgb: 'FF5252' } },
+            bottom: { style: 'thin', color: { rgb: 'FF5252' } },
+            left: { style: 'thin', color: { rgb: 'FF5252' } },
+            right: { style: 'thin', color: { rgb: 'FF5252' } }
+          }
+        };
+      }
+    }
+
+    // Estilo de los registros.
+    const borderStyle = {
+      top: { style: 'thin', color: { rgb: 'D9D9D9' } },
+      bottom: { style: 'thin', color: { rgb: 'D9D9D9' } },
+      left: { style: 'thin', color: { rgb: 'D9D9D9' } },
+      right: { style: 'thin', color: { rgb: 'D9D9D9' } }
+    };
+
+    // Los datos comienzan en la fila 7 (índice 6).
+    for (let row = 6; row < purchasesData.length + 6; row++) {
+      for (let col = 0; col < 8; col++) {
+        const cellAddress = XLSX.utils.encode_cell({
+          r: row,
+          c: col
+        });
+
+        if (worksheet[cellAddress]) {
+          worksheet[cellAddress].s = {
+            alignment: {
+              vertical: 'center',
+              horizontal: 'left'
+            },
+            border: borderStyle
+          };
+        }
+      }
+
+      // Formato numérico para el total.
+      const totalCell = XLSX.utils.encode_cell({
+        r: row,
+        c: 6
+      });
+
+      if (worksheet[totalCell]) {
+        worksheet[totalCell].z = '$#,##0.00';
+        worksheet[totalCell].s = {
+          ...worksheet[totalCell].s,
+          alignment: {
+            vertical: 'center',
+            horizontal: 'right'
+          }
+        };
+      }
+    }
+
+    // Filtro automático sobre encabezados y registros.
+    worksheet['!autofilter'] = {
+      ref: `A6:H${purchasesData.length + 6}`
+    };
+
+    // Altura de filas.
+    worksheet['!rows'] = [
+      { hpt: 25 },
+      { hpt: 22 },
+      { hpt: 20 },
+      { hpt: 18 },
+      { hpt: 8 },
+      { hpt: 30 }
+    ];
+
+    // Crear libro.
+    const workbook: XLSX.WorkBook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      'Compras'
+    );
+
+    // Nombre del archivo.
+    const fecha = new Date();
+
+    const fechaArchivo = [
+      fecha.getFullYear(),
+      String(fecha.getMonth() + 1).padStart(2, '0'),
+      String(fecha.getDate()).padStart(2, '0')
+    ].join('-');
+
+    XLSX.writeFile(
+      workbook,
+      `Compras_${fechaArchivo}.xlsx`
+    );
   }
 }
