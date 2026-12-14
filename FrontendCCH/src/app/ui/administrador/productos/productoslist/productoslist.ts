@@ -11,6 +11,7 @@ import { MatDialog } from "@angular/material/dialog";
 import { Viewproduct } from "../viewproduct/viewproduct";
 import { ConfirmDeleteComponent } from "../../../dialog/confirm-delete/confirm-delete.component";
 import { DELETE_DIALOG_PRODUCT } from "../../../../core/models/dialog";
+import * as XLSX from 'xlsx-js-style';
 
 
 @Component({
@@ -202,4 +203,216 @@ export class Productoslist implements OnInit {
       }
     });
   }
+
+  exportToExcel(): void {
+  if (this.filteredProducts.length === 0) {
+    return;
+  }
+
+  const productsData = this.filteredProducts.map(product => ({
+    ID: product.IDProducto ?? '',
+    Código: product.codigo ?? '',
+    Nombre: product.nombre ?? '',
+    Línea: product.linea?.nombre ?? '',
+    Marca: product.marca?.nombre ?? '',
+    Unidad: product.unidadMedida?.nombre ?? '',
+    'Clave SAT': product.claveSAT ?? ''
+  }));
+
+  const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet([
+    ['SISTEMA CREDIHOGAR'],
+    ['CATÁLOGO DE PRODUCTOS'],
+    ['Listado general de productos registrados'],
+    [`Fecha de generación: ${new Date().toLocaleDateString('es-MX')}`],
+    [],
+    Object.keys(productsData[0])
+  ]);
+
+  // Agregar los registros a partir de la fila 7.
+  XLSX.utils.sheet_add_json(worksheet, productsData, {
+    origin: 'A7',
+    skipHeader: true
+  });
+
+  // Combinar celdas del encabezado.
+  worksheet['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
+    { s: { r: 2, c: 0 }, e: { r: 2, c: 6 } },
+    { s: { r: 3, c: 0 }, e: { r: 3, c: 6 } }
+  ];
+
+  // Ancho de columnas.
+  worksheet['!cols'] = [
+    { wch: 10 },
+    { wch: 20 },
+    { wch: 40 },
+    { wch: 25 },
+    { wch: 25 },
+    { wch: 20 },
+    { wch: 20 }
+  ];
+
+  // Estilo general del encabezado.
+  const titleStyle = {
+    font: {
+      bold: true,
+      color: { rgb: 'FFFFFF' },
+      sz: 14
+    },
+    fill: {
+      fgColor: { rgb: 'FF5252' }
+    },
+    alignment: {
+      horizontal: 'center',
+      vertical: 'center'
+    }
+  };
+
+  // Estilo del título principal.
+  if (worksheet['A1']) {
+    worksheet['A1'].s = {
+      ...titleStyle,
+      font: {
+        bold: true,
+        color: { rgb: 'FFFFFF' },
+        sz: 16
+      }
+    };
+  }
+
+  // Estilo del subtítulo.
+  if (worksheet['A2']) {
+    worksheet['A2'].s = titleStyle;
+  }
+
+  // Estilo de descripción.
+  if (worksheet['A3']) {
+    worksheet['A3'].s = {
+      font: {
+        italic: true,
+        color: { rgb: '666666' },
+        sz: 11
+      },
+      alignment: {
+        horizontal: 'center',
+        vertical: 'center'
+      }
+    };
+  }
+
+  // Estilo de fecha.
+  if (worksheet['A4']) {
+    worksheet['A4'].s = {
+      font: {
+        color: { rgb: '666666' },
+        sz: 10
+      },
+      alignment: {
+        horizontal: 'right',
+        vertical: 'center'
+      }
+    };
+  }
+
+  // Estilo de encabezados de tabla.
+  const headerRow = 5;
+
+  for (let col = 0; col < 7; col++) {
+    const cellAddress = XLSX.utils.encode_cell({
+      r: headerRow,
+      c: col
+    });
+
+    if (worksheet[cellAddress]) {
+      worksheet[cellAddress].s = {
+        font: {
+          bold: true,
+          color: { rgb: 'FFFFFF' },
+          sz: 11
+        },
+        fill: {
+          fgColor: { rgb: 'FF5252' }
+        },
+        alignment: {
+          horizontal: 'center',
+          vertical: 'center',
+          wrapText: true
+        },
+        border: {
+          top: { style: 'thin', color: { rgb: 'FF5252' } },
+          bottom: { style: 'thin', color: { rgb: 'FF5252' } },
+          left: { style: 'thin', color: { rgb: 'FF5252' } },
+          right: { style: 'thin', color: { rgb: 'FF5252' } }
+        }
+      };
+    }
+  }
+
+  // Estilo de los registros.
+  const borderStyle = {
+    top: { style: 'thin', color: { rgb: 'D9D9D9' } },
+    bottom: { style: 'thin', color: { rgb: 'D9D9D9' } },
+    left: { style: 'thin', color: { rgb: 'D9D9D9' } },
+    right: { style: 'thin', color: { rgb: 'D9D9D9' } }
+  };
+
+  // Los datos comienzan en la fila 7 (índice 6).
+  for (let row = 6; row < productsData.length + 6; row++) {
+    for (let col = 0; col < 7; col++) {
+      const cellAddress = XLSX.utils.encode_cell({
+        r: row,
+        c: col
+      });
+
+      if (worksheet[cellAddress]) {
+        worksheet[cellAddress].s = {
+          alignment: {
+            vertical: 'center',
+            horizontal: 'left'
+          },
+          border: borderStyle
+        };
+      }
+    }
+  }
+
+  // Filtro automático sobre encabezados y registros.
+  worksheet['!autofilter'] = {
+    ref: `A6:G${productsData.length + 6}`
+  };
+
+  // Altura de filas.
+  worksheet['!rows'] = [
+    { hpt: 25 },
+    { hpt: 22 },
+    { hpt: 20 },
+    { hpt: 18 },
+    { hpt: 8 },
+    { hpt: 30 }
+  ];
+
+  // Crear libro.
+  const workbook: XLSX.WorkBook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    'Productos'
+  );
+
+  // Nombre del archivo.
+  const fecha = new Date();
+
+  const fechaArchivo = [
+    fecha.getFullYear(),
+    String(fecha.getMonth() + 1).padStart(2, '0'),
+    String(fecha.getDate()).padStart(2, '0')
+  ].join('-');
+
+  XLSX.writeFile(
+    workbook,
+    `Productos_${fechaArchivo}.xlsx`
+  );
+}
 }
