@@ -60,4 +60,9 @@ class Traspasos extends Model
             'IDTraspaso'
         );
     }
+
+        public function sucursal()
+    {
+        return $this->belongsTo(Sucursales::class, 'IDSucursal', 'IDSucursal');
+    }
 }

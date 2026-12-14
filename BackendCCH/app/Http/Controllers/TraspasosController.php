@@ -45,8 +45,9 @@ class TraspasosController extends Controller
         try {
             $traspaso = Traspasos::with([
                 'empresa',
-                'almacenOrigen',
-                'almacenDestino',
+                'empresa.domicilio',
+                'almacenOrigen.sucursal',
+                'almacenDestino.sucursal',
                 'detalle.producto.unidadMedida',
             ])->find($id);
 
