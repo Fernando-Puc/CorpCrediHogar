@@ -211,7 +211,6 @@ getAllTransfers(): void {
   }
 
   const transfersData = this.filteredTransfers.map(transfer => ({
-    ID: transfer.IDTraspaso ?? '',
     Fecha: transfer.FechaRegistro
       ? new Date(transfer.FechaRegistro).toLocaleDateString('es-MX', {
           day: '2-digit',
@@ -246,15 +245,14 @@ getAllTransfers(): void {
 
   // Combinar celdas del encabezado (10 columnas: índice 0 a 9).
   worksheet['!merges'] = [
-    { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } },
-    { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } },
-    { s: { r: 2, c: 0 }, e: { r: 2, c: 8 } },
-    { s: { r: 3, c: 0 }, e: { r: 3, c: 8 } }
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
+    { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } },
+    { s: { r: 3, c: 0 }, e: { r: 3, c: 7 } }
   ];
 
   // Ancho de columnas (10 columnas).
   worksheet['!cols'] = [
-    { wch: 10 }, // ID
     { wch: 14 }, // Fecha
     { wch: 12 }, // Serie
     { wch: 12 }, // Folio
@@ -326,7 +324,7 @@ getAllTransfers(): void {
   // Estilo de encabezados de tabla (10 columnas: 0 a 9).
   const headerRow = 5;
 
-  for (let col = 0; col < 9; col++) {
+  for (let col = 0; col < 8; col++) {
     const cellAddress = XLSX.utils.encode_cell({
       r: headerRow,
       c: col
@@ -387,7 +385,7 @@ getAllTransfers(): void {
 
   // Filtro automático sobre encabezados y registros (A6:J).
   worksheet['!autofilter'] = {
-    ref: `A6:J${transfersData.length + 6}`
+    ref: `A6:H${transfersData.length + 6}`
   };
 
   // Altura de filas.

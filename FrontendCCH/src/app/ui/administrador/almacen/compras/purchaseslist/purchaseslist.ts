@@ -208,7 +208,6 @@ export class Purchaseslist implements OnInit {
       Number(String(value ?? '').replace(/[^0-9.-]/g, '')) || 0;
 
     const purchasesData = this.filteredPurchases.map(purchase => ({
-      ID: purchase.IDCompra ?? '',
       Fecha: purchase.FechaRegistro ?? '',
       Serie: purchase.Serie ?? '',
       Folio: purchase.Folio ?? '',
@@ -239,26 +238,25 @@ export class Purchaseslist implements OnInit {
 
     // Combinar celdas del encabezado.
     worksheet['!merges'] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: 11 } },
-      { s: { r: 1, c: 0 }, e: { r: 1, c: 11 } },
-      { s: { r: 2, c: 0 }, e: { r: 2, c: 11 } },
-      { s: { r: 3, c: 0 }, e: { r: 3, c: 11 } }
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 10 } },
+      { s: { r: 3, c: 0 }, e: { r: 3, c: 10 } }
     ];
 
     // Ancho de columnas.
     worksheet['!cols'] = [
-      { wch: 10 },
-      { wch: 18 },
+      { wch: 12 },
       { wch: 12 },
       { wch: 12 },
       { wch: 50 },
-      { wch: 18 },
+      { wch: 12 },
+      { wch: 14 },
       { wch: 15 },
-      { wch: 18 },
-      { wch: 18 },
-      { wch: 18 },
-      { wch: 18 },
-      { wch: 18 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 15 },
     ];
 
     // Estilo general del encabezado.
@@ -322,7 +320,7 @@ export class Purchaseslist implements OnInit {
     // Estilo de encabezados de tabla.
     const headerRow = 5;
 
-    for (let col = 0; col < 12; col++) {
+    for (let col = 0; col < 11; col++) {
       const cellAddress = XLSX.utils.encode_cell({
         r: headerRow,
         c: col
@@ -413,7 +411,7 @@ export class Purchaseslist implements OnInit {
 
     // Filtro automático sobre las 12 columnas (A a L).
     worksheet['!autofilter'] = {
-      ref: `A6:L${purchasesData.length + 6}`
+      ref: `A6:K${purchasesData.length + 6}`
     };
 
     // Altura de filas.

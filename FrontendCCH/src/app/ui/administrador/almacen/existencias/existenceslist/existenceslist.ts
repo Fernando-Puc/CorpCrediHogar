@@ -189,7 +189,6 @@ export class Existenceslist implements OnInit {
     }
 
     const existencesData = this.filteredExistences.map(existence => ({
-      ID: existence.IDExistencia,
       Empresa: existence.almacen?.empresa?.Nombre ?? '',
       Sucursal: existence.almacen?.sucursal?.Nombre ?? '',
       Almacén: existence.almacen?.Nombre ?? '',
@@ -217,20 +216,19 @@ export class Existenceslist implements OnInit {
 
     // Combinar celdas del encabezado
     worksheet['!merges'] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
-      { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
-      { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } },
-      { s: { r: 3, c: 0 }, e: { r: 3, c: 7 } }
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 6 } },
+      { s: { r: 3, c: 0 }, e: { r: 3, c: 6 } }
     ];
 
     // Ancho de columnas
     worksheet['!cols'] = [
-      { wch: 10 },
-      { wch: 25 },
-      { wch: 25 },
-      { wch: 25 },
-      { wch: 20 },
       { wch: 35 },
+      { wch: 15 },
+      { wch: 35 },
+      { wch: 20 },
+      { wch: 50 },
       { wch: 15 },
       { wch: 15 }
     ];
@@ -300,7 +298,7 @@ export class Existenceslist implements OnInit {
     // Estilo de encabezados de tabla
     const headerRow = 5;
 
-    for (let col = 0; col < 8; col++) {
+    for (let col = 0; col < 7; col++) {
       const cellAddress = XLSX.utils.encode_cell({
         r: headerRow,
         c: col
@@ -371,7 +369,7 @@ export class Existenceslist implements OnInit {
 
     // Filtro automático sobre encabezados y registros
     worksheet['!autofilter'] = {
-      ref: `A6:H${existencesData.length + 6}`
+      ref: `A6:G${existencesData.length + 6}`
     };
 
     // Altura de filas
