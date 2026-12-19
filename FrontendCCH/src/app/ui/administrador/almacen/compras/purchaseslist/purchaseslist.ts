@@ -199,19 +199,25 @@ export class Purchaseslist implements OnInit {
     });
   }
 
-    exportToExcel(): void {
+  exportToExcel(): void {
     if (this.filteredPurchases.length === 0) {
       return;
     }
 
+    const toNumber = (value: unknown): number =>
+      Number(String(value ?? '').replace(/[^0-9.-]/g, '')) || 0;
+
     const purchasesData = this.filteredPurchases.map(purchase => ({
-      ID: purchase.IDCompra ?? '',
       Fecha: purchase.FechaRegistro ?? '',
       Serie: purchase.Serie ?? '',
       Folio: purchase.Folio ?? '',
       'Razón social': purchase.proveedor?.Nombre ?? '',
       Concepto: purchase.Concepto ?? '',
-      Total: Number(purchase.Total ?? 0),
+      TotalProductos: Math.round(toNumber(purchase.TotalProductos)),
+      Subtotal: toNumber(purchase.Subtotal),
+      Descuentos: toNumber(purchase.Descuentos),
+      Impuestos: toNumber(purchase.Impuestos),
+      Total: toNumber(purchase.Total),
       Estado: purchase.Estado ?? ''
     }));
 
@@ -232,22 +238,25 @@ export class Purchaseslist implements OnInit {
 
     // Combinar celdas del encabezado.
     worksheet['!merges'] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
-      { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
-      { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } },
-      { s: { r: 3, c: 0 }, e: { r: 3, c: 7 } }
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 10 } },
+      { s: { r: 3, c: 0 }, e: { r: 3, c: 10 } }
     ];
 
     // Ancho de columnas.
     worksheet['!cols'] = [
-      { wch: 10 },
-      { wch: 18 },
       { wch: 12 },
       { wch: 12 },
-      { wch: 35 },
-      { wch: 35 },
-      { wch: 18 },
-      { wch: 18 }
+      { wch: 12 },
+      { wch: 50 },
+      { wch: 12 },
+      { wch: 14 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 15 },
     ];
 
     // Estilo general del encabezado.
@@ -266,7 +275,6 @@ export class Purchaseslist implements OnInit {
       }
     };
 
-    // Estilo del título principal.
     if (worksheet['A1']) {
       worksheet['A1'].s = {
         ...titleStyle,
@@ -278,12 +286,10 @@ export class Purchaseslist implements OnInit {
       };
     }
 
-    // Estilo del subtítulo.
     if (worksheet['A2']) {
       worksheet['A2'].s = titleStyle;
     }
 
-    // Estilo de descripción.
     if (worksheet['A3']) {
       worksheet['A3'].s = {
         font: {
@@ -298,7 +304,6 @@ export class Purchaseslist implements OnInit {
       };
     }
 
-    // Estilo de fecha de generación.
     if (worksheet['A4']) {
       worksheet['A4'].s = {
         font: {
@@ -315,7 +320,7 @@ export class Purchaseslist implements OnInit {
     // Estilo de encabezados de tabla.
     const headerRow = 5;
 
-    for (let col = 0; col < 8; col++) {
+    for (let col = 0; col < 11; col++) {
       const cellAddress = XLSX.utils.encode_cell({
         r: headerRow,
         c: col
@@ -354,9 +359,11 @@ export class Purchaseslist implements OnInit {
       right: { style: 'thin', color: { rgb: 'D9D9D9' } }
     };
 
-    // Los datos comienzan en la fila 7 (índice 6).
+    // Columnas: 6 = TotalProductos (entero), 7..10 = Subtotal, Descuentos, Impuestos, Total (moneda)
+    const moneyCols: number[] = Array.of(7, 8, 9, 10);
+
     for (let row = 6; row < purchasesData.length + 6; row++) {
-      for (let col = 0; col < 8; col++) {
+      for (let col = 0; col < 12; col++) {
         const cellAddress = XLSX.utils.encode_cell({
           r: row,
           c: col
@@ -373,27 +380,38 @@ export class Purchaseslist implements OnInit {
         }
       }
 
-      // Formato numérico para el total.
-      const totalCell = XLSX.utils.encode_cell({
-        r: row,
-        c: 6
-      });
-
-      if (worksheet[totalCell]) {
-        worksheet[totalCell].z = '$#,##0.00';
-        worksheet[totalCell].s = {
-          ...worksheet[totalCell].s,
+      // Columna 6 (G): TotalProductos como entero sin signo de pesos.
+      const qtyCell = XLSX.utils.encode_cell({ r: row, c: 6 });
+      if (worksheet[qtyCell]) {
+        worksheet[qtyCell].z = '#,##0';
+        worksheet[qtyCell].s = {
+          ...worksheet[qtyCell].s,
           alignment: {
             vertical: 'center',
             horizontal: 'right'
           }
         };
       }
+
+      // Columnas 7 a 10 (H a K): formato moneda MXN y sumables en Excel.
+      for (const col of moneyCols) {
+        const moneyCell = XLSX.utils.encode_cell({ r: row, c: col });
+        if (worksheet[moneyCell]) {
+          worksheet[moneyCell].z = '$#,##0.00';
+          worksheet[moneyCell].s = {
+            ...worksheet[moneyCell].s,
+            alignment: {
+              vertical: 'center',
+              horizontal: 'right'
+            }
+          };
+        }
+      }
     }
 
-    // Filtro automático sobre encabezados y registros.
+    // Filtro automático sobre las 12 columnas (A a L).
     worksheet['!autofilter'] = {
-      ref: `A6:H${purchasesData.length + 6}`
+      ref: `A6:K${purchasesData.length + 6}`
     };
 
     // Altura de filas.
@@ -408,25 +426,16 @@ export class Purchaseslist implements OnInit {
 
     // Crear libro.
     const workbook: XLSX.WorkBook = XLSX.utils.book_new();
-
-    XLSX.utils.book_append_sheet(
-      workbook,
-      worksheet,
-      'Compras'
-    );
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Compras');
 
     // Nombre del archivo.
     const fecha = new Date();
-
     const fechaArchivo = [
       fecha.getFullYear(),
       String(fecha.getMonth() + 1).padStart(2, '0'),
       String(fecha.getDate()).padStart(2, '0')
     ].join('-');
 
-    XLSX.writeFile(
-      workbook,
-      `Compras_${fechaArchivo}.xlsx`
-    );
+    XLSX.writeFile(workbook, `Compras_${fechaArchivo}.xlsx`);
   }
 }

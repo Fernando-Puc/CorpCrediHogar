@@ -210,7 +210,6 @@ export class Productoslist implements OnInit {
   }
 
   const productsData = this.filteredProducts.map(product => ({
-    ID: product.IDProducto ?? '',
     Código: product.codigo ?? '',
     Nombre: product.nombre ?? '',
     Línea: product.linea?.nombre ?? '',
@@ -236,20 +235,19 @@ export class Productoslist implements OnInit {
 
   // Combinar celdas del encabezado.
   worksheet['!merges'] = [
-    { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
-    { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
-    { s: { r: 2, c: 0 }, e: { r: 2, c: 6 } },
-    { s: { r: 3, c: 0 }, e: { r: 3, c: 6 } }
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+    { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } },
+    { s: { r: 3, c: 0 }, e: { r: 3, c: 5 } }
   ];
 
   // Ancho de columnas.
   worksheet['!cols'] = [
     { wch: 10 },
-    { wch: 20 },
-    { wch: 40 },
-    { wch: 25 },
-    { wch: 25 },
-    { wch: 20 },
+    { wch: 45 },
+    { wch: 15 },
+    { wch: 15 },
+    { wch: 15 },
     { wch: 20 }
   ];
 
@@ -318,7 +316,7 @@ export class Productoslist implements OnInit {
   // Estilo de encabezados de tabla.
   const headerRow = 5;
 
-  for (let col = 0; col < 7; col++) {
+  for (let col = 0; col < 6; col++) {
     const cellAddress = XLSX.utils.encode_cell({
       r: headerRow,
       c: col
@@ -379,7 +377,7 @@ export class Productoslist implements OnInit {
 
   // Filtro automático sobre encabezados y registros.
   worksheet['!autofilter'] = {
-    ref: `A6:G${productsData.length + 6}`
+    ref: `A6:F${productsData.length + 6}`
   };
 
   // Altura de filas.

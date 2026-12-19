@@ -39,7 +39,7 @@
 
           <div class="x space">
             <label>Municipio</label>
-            <ng-select [clearable]="false" id="municipio" formControlName="municipio" appendTo="body">
+            <ng-select [clearable]="false" [addTag]="agregarTexto" addTagText="Agregar" id="municipio" formControlName="municipio" appendTo="body">
               <ng-option value="" disabled>Seleciona...</ng-option>
               @for (municipio of municipios ; track municipio) {
               <ng-option [value]="municipio">{{municipio}}</ng-option>
@@ -55,7 +55,7 @@
         <div class="yForm">
           <div class="x space">
             <label>Ciudad</label>
-            <ng-select [clearable]="false" id="ciudad" formControlName="ciudad" appendTo="body">
+            <ng-select [clearable]="false" [addTag]="agregarTexto" addTagText="Agregar" id="ciudad" formControlName="ciudad" appendTo="body">
               <ng-option value="" disabled>Seleciona...</ng-option>
               @for (ciudad of ciudades ; track ciudad) {
               <ng-option [value]="ciudad">{{ciudad}}</ng-option>
@@ -68,7 +68,7 @@
           </div>
           <div class="x space">
             <label>Colonia</label>
-            <ng-select [clearable]="false" id="colonia" formControlName="colonia" appendTo="body">
+            <ng-select [clearable]="false" [addTag]="agregarTexto" addTagText="Agregar" id="colonia" formControlName="colonia" appendTo="body">
               <ng-option value="" disabled>Seleciona...</ng-option>
               @for (colonia of colonias ; track colonia) {
               <ng-option [value]="colonia">{{colonia}}</ng-option>

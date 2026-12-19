@@ -1,5 +1,5 @@
 import { getBranchDto, editProviderDto } from './../../../../../core/models/catalogs';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ActionButtonComponent } from '../../../../generic components/actionButton/actionButton.component';
 import { TextInputComponent } from '../../../../generic components/input/input.component.';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -27,6 +27,36 @@ export class Editbranch implements OnInit {
   estados: string[] = [];
   municipios: string[] = [];
   ciudades: string[] = [];
+
+  agregarTexto = (texto: string) => {
+    const valor = texto.trim();
+    return valor ? { $ngOptionValue: valor, $ngOptionLabel: valor } : null;
+  };
+
+  private cdr = inject(ChangeDetectorRef);
+
+
+  cargarOpcionesCP(domicilio: { CodigoPostal?: string; Estado?: string; Municipio?: string; Ciudad?: string; Colonia?: string } | null | undefined): void {
+    const cp = domicilio?.CodigoPostal ?? '';
+    if (cp.length !== 5) return;
+
+    this.catalogs.searchForCP(cp).subscribe({
+      next: resp => {
+        if (!resp?.data) return;
+        const info = resp.data;
+        const unir = (lista: string[], guardado?: string): string[] =>
+          [...new Set([...lista, guardado ?? ''])].filter(valor => !!valor);
+
+        this.estados = unir([info.estado], domicilio?.Estado);
+        this.municipios = unir([info.municipio], domicilio?.Municipio);
+        this.ciudades = unir([info.ciudad], domicilio?.Ciudad);
+        this.colonias = unir(info.colonias ?? [], domicilio?.Colonia);
+        this.cdr.markForCheck();
+      },
+      error: () => {}
+    });
+  }
+
   private IDBranch: number | undefined;
   private IDDomicilio: number | undefined;
   private branch: getBranchDto | undefined;
@@ -71,10 +101,10 @@ export class Editbranch implements OnInit {
       if (!resp?.data) return;
       const info = resp.data;
 
-      this.estados = [info.estado];
-      this.municipios = [info.municipio];
-      this.ciudades = [info.ciudad];
-      this.colonias = info.colonias;
+      this.estados = info.estado ? [info.estado] : [];
+      this.municipios = info.municipio ? [info.municipio] : [];
+      this.ciudades = info.ciudad ? [info.ciudad] : [];
+      this.colonias = info.colonias ?? [];
 
       this.formGroup.patchValue({
         estado: info.estado,
@@ -129,6 +159,8 @@ export class Editbranch implements OnInit {
             {
               emitEvent: false
             });
+
+            this.cargarOpcionesCP(this.branch.domicilios);
           }
         });
       }
