@@ -28,6 +28,11 @@ export class Createbranch implements OnInit{
   municipios: string[] = [];
   ciudades: string[] = [];
 
+  agregarTexto = (texto: string) => {
+    const valor = texto.trim();
+    return valor ? { $ngOptionValue: valor, $ngOptionLabel: valor } : null;
+  };
+
   constructor( private router: Router, private catalogs: CatalogsService, private dialog: MatDialog){
     this.formGroup = new FormGroup({
       codigo: new FormControl('', [makeRequired]),
@@ -63,10 +68,10 @@ export class Createbranch implements OnInit{
       if (!resp?.data) return;
       const info = resp.data;
 
-      this.estados = [info.estado];
-      this.municipios = [info.municipio];
-      this.ciudades = [info.ciudad];
-      this.colonias = info.colonias;
+      this.estados = info.estado ? [info.estado] : [];
+      this.municipios = info.municipio ? [info.municipio] : [];
+      this.ciudades = info.ciudad ? [info.ciudad] : [];
+      this.colonias = info.colonias ?? [];
 
       this.formGroup.patchValue({
         estado: info.estado,
