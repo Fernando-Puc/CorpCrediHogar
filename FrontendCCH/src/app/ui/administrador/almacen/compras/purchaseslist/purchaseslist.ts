@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { ActionButtonComponent } from '../../../../generic components/actionButton/actionButton.component';
 import { SafeHtmlPipe } from '../../../../../core/shared/shared/pipes/safeHtml.pipe';
 import { getPurchasesDto } from '../../../../../core/models/purchases';
+import { EmpresaSelect } from '../../../../../core/models/catalogs';
 import { chevronLeftIcon, chevronRightIcon, eyeIcon, trashIcon, cancelIcon } from '../../../../../core/shared/shared/constants/icons.constants';
 import { PurchasesService } from '../../../../../core/services/purchases.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -15,7 +17,7 @@ import * as XLSX from 'xlsx-js-style';
 
 @Component({
   selector: 'app-purchaseslist',
-  imports: [FormsModule, CommonModule, ActionButtonComponent, SafeHtmlPipe],
+  imports: [FormsModule, CommonModule, NgSelectModule, ActionButtonComponent, SafeHtmlPipe],
   templateUrl: './purchaseslist.html',
   styleUrl: './purchaseslist.scss',
 })
@@ -27,6 +29,8 @@ export class Purchaseslist implements OnInit {
   purchaseCount: number = 0;
   numberOfPages: number = 0;
   searchTerm: string = '';
+  companies: EmpresaSelect[] = [];
+  selectedCompanyId: number | null = null;
   isresult: boolean = true;
   isloading: boolean = true;
   errorMessage: string = '';
@@ -50,11 +54,10 @@ export class Purchaseslist implements OnInit {
       next: response => {
         // el backend ya las manda ordenadas por fecha, de la más reciente a la más antigua
         this.purchases = Array.isArray(response.data) ? [...response.data] : [];
-        this.filteredPurchases = [...this.purchases];
-        this.pageIndex = 0;
+        this.loadCompanies();
         this.isresult = this.purchases.length > 0;
         this.isloading = false;
-        this.updatePagination();
+        this.filterPurchases(this.searchTerm);
         this.changeDetectorRef.markForCheck();
       },
       error: () => {
@@ -70,6 +73,24 @@ export class Purchaseslist implements OnInit {
     });
   }
 
+  // Obtiene las empresas que tienen compras registradas, sin repetir.
+  loadCompanies(): void {
+    const companiesMap = new Map<number, EmpresaSelect>();
+    this.purchases.forEach(purchase => {
+      if (purchase.empresa) {
+        companiesMap.set(purchase.empresa.IDEmpresa, purchase.empresa);
+      }
+    });
+
+    this.companies = [...companiesMap.values()].sort((companyA, companyB) =>
+      companyA.Nombre.localeCompare(companyB.Nombre)
+    );
+
+    if (this.selectedCompanyId !== null && !companiesMap.has(this.selectedCompanyId)) {
+      this.selectedCompanyId = null;
+    }
+  }
+
   updatePagination(): void {
     this.purchaseCount = this.filteredPurchases.length;
     this.numberOfPages = this.purchaseCount > 0 ? Math.ceil(this.purchaseCount / this.pageSize) : 0;
@@ -80,17 +101,20 @@ export class Purchaseslist implements OnInit {
 
   filterPurchases(term: string): void {
     const normalizedTerm = term.trim().toLowerCase();
-    if (!normalizedTerm) {
-      this.filteredPurchases = [...this.purchases];
-      this.pageIndex = 0;
-      this.updatePagination();
-      return;
-    }
 
     this.filteredPurchases = this.purchases.filter(purchase => {
+      if (this.selectedCompanyId !== null && purchase.empresa?.IDEmpresa !== this.selectedCompanyId) {
+        return false;
+      }
+
+      if (!normalizedTerm) {
+        return true;
+      }
+
       const purchaseValues = [
         purchase.Serie,
         purchase.Folio,
+        purchase.empresa?.Nombre,
         purchase.proveedor?.Nombre,
         purchase.Concepto,
         purchase.FechaRegistro,
@@ -110,10 +134,14 @@ export class Purchaseslist implements OnInit {
 
   onInputChange(): void {
     if (!this.searchTerm.trim()) {
-      this.filteredPurchases = [...this.purchases];
-      this.pageIndex = 0;
-      this.updatePagination();
+      this.filterPurchases('');
     }
+  }
+
+  onCompanyChange(): void {
+    // Al limpiar el select, ng-select puede devolver undefined.
+    this.selectedCompanyId = this.selectedCompanyId ?? null;
+    this.filterPurchases(this.searchTerm);
   }
 
   getPagedData(): getPurchasesDto[] {

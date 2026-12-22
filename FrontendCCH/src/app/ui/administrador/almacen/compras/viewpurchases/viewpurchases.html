@@ -33,20 +33,24 @@
 
       <div class="view-Provider__ali__col-3">
         <div>
+          <label class="bold">Empresa</label>
+          <label class="breakword">{{purchase?.empresa?.Nombre}}</label>
+        </div>
+        <div>
           <label class="bold">Razón Social</label>
-          <label>{{purchase?.proveedor?.Nombre}}</label>
+          <label class="breakword">{{purchase?.proveedor?.Nombre}}</label>
         </div>
         <div>
           <label class="bold">Concepto</label>
           <label>{{purchase?.Concepto}}</label>
         </div>
+      </div>
+
+      <div class="view-Provider__ali__col-3">
         <div>
           <label class="bold">Total de productos</label>
           <label>{{purchase?.TotalProductos}}</label>
         </div>
-      </div>
-
-      <div class="view-Provider__ali__col-3">
         <div>
           <label class="bold">Subtotal</label>
           <label>{{purchase?.Subtotal | currency}}</label>
@@ -56,13 +60,12 @@
           <label class="bold">Descuentos</label>
           <label>{{purchase?.Descuentos | currency}}</label>
         </div>
-
+      </div>
+      <div class="view-Provider__ali__col-3">
         <div>
           <label class="bold">Impuestos</label>
           <label>{{purchase?.Impuestos | currency}}</label>
         </div>
-      </div>
-      <div class="view-Provider__ali__col-3">
         <div>
           <label class="bold">Total</label>
           <label>{{purchase?.Total | currency}}</label>

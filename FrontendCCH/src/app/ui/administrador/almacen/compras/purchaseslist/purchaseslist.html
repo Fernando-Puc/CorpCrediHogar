@@ -36,6 +36,15 @@
           </div>
         </div>
 
+        <div class="company-column">
+          <ng-select id="empresa" name="empresa" placeholder="Todas las empresas" [(ngModel)]="selectedCompanyId"
+            (change)="onCompanyChange()" appendTo="body">
+            @for (empresa of companies; track empresa.IDEmpresa) {
+              <ng-option [value]="empresa.IDEmpresa">{{empresa.Nombre}}</ng-option>
+            }
+          </ng-select>
+        </div>
+
         @if (isloading === false && filteredPurchases.length > 0) {
           <div class="excel-column">
             <button
@@ -63,6 +72,7 @@
                 <th class="table__header">FECHA</th>
                 <th class="table__header">SERIE</th>
                 <th class="table__header">FOLIO</th>
+                <th class="table__header">EMPRESA</th>
                 <th class="table__header">RAZON SOCIAL</th>
                 <th class="table__header">TOTAL</th>
                 <th class="table__header">ESTADO</th>
@@ -77,6 +87,7 @@
                     <td class="table__data">{{ purchase.FechaRegistro }}</td>
                     <td class="table__data">{{ purchase.Serie }}</td>
                     <td class="table__data">{{ purchase.Folio }}</td>
+                    <td class="table__data">{{ purchase.empresa?.Nombre }}</td>
                     <td class="table__data">{{ purchase.proveedor?.Nombre }}</td>
                     <td class="table__data">{{ purchase.Total | currency:' $' }}</td>
                     <td class="table__data">
@@ -130,7 +141,7 @@
         @if (isloading) {
           <div class="load"></div>
         } @else {
-          @if (searchTerm.trim().length > 0) {
+          @if (searchTerm.trim().length > 0 || selectedCompanyId !== null) {
             <div class="message"> No se encontraron compras</div>
           } @else {
             <div class="message"> No hay compras registradas </div>

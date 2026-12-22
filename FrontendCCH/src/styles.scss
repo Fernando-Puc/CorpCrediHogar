@@ -150,3 +150,11 @@ body {
   font-weight: bold;
 
 }
+
+.breakword{
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow: hidden;
+  line-height: 1.35;
+}
