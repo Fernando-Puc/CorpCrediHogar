@@ -18,10 +18,24 @@ class ComprasController extends Controller
     //Obtener Compras
     public function ObtenerCompras()
     {
-        $compras = Compras::with('proveedor')
+        $compras = Compras::with(['proveedor', 'detalle.almacen.empresa'])
             ->orderByDesc('FechaRegistro')
             ->orderByDesc('IDCompra')
             ->get();
+
+        // Agregar la empresa que realizó la compra, obtenida desde el primer almacén       .
+        $compras->each(function ($compra) {
+            $empresa = $compra->detalle->first()?->almacen?->empresa;
+
+            $compra->setAttribute('empresa', $empresa ? [
+                'IDEmpresa' => $empresa->IDEmpresa,
+                'Folio' => $empresa->Folio,
+                'Nombre' => $empresa->Nombre,
+            ] : null);
+
+            // El detalle no se necesita en la lista.
+            $compra->unsetRelation('detalle');
+        });
 
         return ResponseHelper::success($compras, 'Compras obtenidas correctamente');
     }

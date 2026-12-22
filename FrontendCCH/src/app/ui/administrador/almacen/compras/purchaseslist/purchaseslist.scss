@@ -19,10 +19,10 @@
 
 .header-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 45px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 45px;
   gap: 12px;
   align-items: center;
-  width: 30%;
+  width: 60%;
 
   .search-column {
     width: auto;
@@ -66,4 +66,9 @@
   &:active {
     transform: scale(0.95);
   }
+}
+
+// Iguala la altura del select de empresa con la del buscador.
+:host ::ng-deep .ng-select.ng-select-single .ng-select-container {
+  height: 40px;
 }

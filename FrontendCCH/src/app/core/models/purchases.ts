@@ -12,6 +12,7 @@ export interface getPurchasesDto {
   Total: number;
   Estado: string;
   proveedor?: { Codigo: string; Nombre: string };
+  empresa?: { IDEmpresa: number; Folio: string; Nombre: string } | null;
 }
 
 export interface PurchaseMovementDto {
