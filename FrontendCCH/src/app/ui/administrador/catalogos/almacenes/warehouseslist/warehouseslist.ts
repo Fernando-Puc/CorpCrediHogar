@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { ActionButtonComponent } from '../../../../generic components/actionButton/actionButton.component';
 import { SafeHtmlPipe } from '../../../../../core/shared/shared/pipes/safeHtml.pipe';
-import { getWarehouseDto, getWarehousesDto } from '../../../../../core/models/catalogs';
+import { EmpresaSelect, getWarehouseDto, getWarehousesDto } from '../../../../../core/models/catalogs';
 import { chevronLeftIcon, chevronRightIcon, editIcon, eyeIcon, trashIcon } from '../../../../../core/shared/shared/constants/icons.constants';
 import { CatalogsService } from '../../../../../core/services/catalogs.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -15,7 +16,7 @@ import { DELETE_DIALOG_ALMACEN } from '../../../../../core/models/dialog';
 @Component({
   selector: 'app-warehouseslist',
   standalone: true,
-  imports: [CommonModule, FormsModule, ActionButtonComponent, SafeHtmlPipe],
+  imports: [CommonModule, FormsModule, NgSelectModule, ActionButtonComponent, SafeHtmlPipe],
   templateUrl: './warehouseslist.html',
   styleUrl: './warehouseslist.scss',
 })
@@ -27,6 +28,8 @@ export class Warehouseslist implements OnInit{
   warehouseCount: number = 0;
   numberOfPages: number = 0;
   searchTerm: string = '';
+  companies: EmpresaSelect[] = [];
+  selectedCompanyId: number | null = null;
   isresult: boolean = true;
   isloading: boolean = true;
   paginationIcons = {left: chevronLeftIcon, right: chevronRightIcon};
@@ -51,11 +54,10 @@ export class Warehouseslist implements OnInit{
           );
           });
 
-          this.filteredWarehouses = [...this.warehouses];
-          this.pageIndex = 0;
+          this.loadCompanies();
           this.isresult = this.warehouses.length > 0;
           this.isloading = false;
-          this.updatePagination();
+          this.filterWarehouses(this.searchTerm);
           this.changeDetectorRef.markForCheck();
       },
 
@@ -72,6 +74,23 @@ export class Warehouseslist implements OnInit{
     });
   }
 
+  loadCompanies(): void{
+    const companiesMap = new Map<number, EmpresaSelect>();
+    this.warehouses.forEach(warehouse => {
+      if(warehouse.empresa?.IDEmpresa){
+        companiesMap.set(warehouse.empresa.IDEmpresa, warehouse.empresa);
+      }
+    });
+
+    this.companies = [...companiesMap.values()].sort((companyA, companyB) =>
+      companyA.Nombre.localeCompare(companyB.Nombre)
+    );
+
+    if(this.selectedCompanyId !== null && !companiesMap.has(this.selectedCompanyId)){
+      this.selectedCompanyId = null;
+    }
+  }
+
   updatePagination():void {
     this.warehouseCount = this.filteredWarehouses.length;
     this.numberOfPages = this.warehouseCount > 0 ?
@@ -83,14 +102,15 @@ export class Warehouseslist implements OnInit{
 
   filterWarehouses(term: string): void{
     const normalizedTerm = term.trim().toLowerCase();
-    if(!normalizedTerm){
-      this.filteredWarehouses = [...this.warehouses];
-      this.pageIndex = 0;
-      this.updatePagination();
-      return;
-    }
-
     this.filteredWarehouses = this.warehouses.filter(warehouse => {
+      if(this.selectedCompanyId !== null && warehouse.empresa?.IDEmpresa !== this.selectedCompanyId){
+        return false;
+      }
+
+      if(!normalizedTerm){
+        return true;
+      }
+
       const warehouseValues = [
         warehouse.Codigo,
         warehouse.Nombre,
@@ -112,12 +132,13 @@ export class Warehouseslist implements OnInit{
 
   onInputChange(): void{
     if(!this.searchTerm.trim()){
-      this.filteredWarehouses= [
-        ...this.warehouses
-      ];
-      this.pageIndex = 0;
-      this.updatePagination();
+      this.filterWarehouses('');
     }
+  }
+
+  onCompanyChange(): void{
+    this.selectedCompanyId = this.selectedCompanyId ?? null;
+    this.filterWarehouses(this.searchTerm);
   }
 
   getPagedData(): getWarehousesDto[]{
