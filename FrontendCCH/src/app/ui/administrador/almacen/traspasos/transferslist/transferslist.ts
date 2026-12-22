@@ -12,10 +12,12 @@ import { CANCEL_DIALOG_TRASPASO, DELETE_DIALOG_TRASPASO } from '../../../../../c
 import { ConfirmDeleteComponent } from '../../../../dialog/confirm-delete/confirm-delete.component';
 import { Viewtransfer } from '../viewtransfer/viewtransfer';
 import * as XLSX from 'xlsx-js-style';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { EmpresaSelect } from '../../../../../core/models/catalogs';
 
 @Component({
   selector: 'app-transferslist',
-  imports: [FormsModule, CommonModule, ActionButtonComponent, SafeHtmlPipe],
+  imports: [FormsModule, CommonModule, ActionButtonComponent, SafeHtmlPipe, NgSelectModule],
   templateUrl: './transferslist.html',
   styleUrl: './transferslist.scss',
 })
@@ -27,6 +29,8 @@ export class Transferslist implements OnInit {
   transferCount: number = 0;
   numberOfPages:number = 0;
   searchTerm: string = '';
+  companies: EmpresaSelect[] = [];
+  selectedCompanyId: number | null = null;
   isresult: boolean = true;
   isloading: boolean = true;
   errorMessage: string = '';
@@ -49,13 +53,12 @@ getAllTransfers(): void {
 
   this.service.getTransfers().subscribe({
     next: response => {
-      this.transfers = Array.isArray(response.data) ? [...response.data] : [];
-      this.filteredTransfers = [...this.transfers];
-      this.pageIndex = 0;
-      this.isresult = this.transfers.length > 0;
-      this.isloading = false;
-      this.updatePagination();
-      this.ChangeDetectorRef.markForCheck();
+    this.transfers = Array.isArray(response.data) ? [...response.data] : [];
+    this.loadCompanies();
+    this.isresult = this.transfers.length > 0;
+    this.isloading = false;
+    this.filterTransfers(this.searchTerm);
+    this.ChangeDetectorRef.markForCheck();
     },
     error: () => {
       this.transfers = [];
@@ -80,49 +83,52 @@ getAllTransfers(): void {
   }
 
   filterTransfers(term: string): void {
-  const normalizedTerm = term.trim().toLowerCase();
+    const normalizedTerm = term.trim().toLowerCase();
 
-  if (!normalizedTerm) {
-    this.filteredTransfers = [...this.transfers];
+    this.filteredTransfers = this.transfers.filter(transfer => {
+      if (this.selectedCompanyId !== null && transfer.empresa?.IDEmpresa !== this.selectedCompanyId) {
+        return false;
+      }
+
+      if (!normalizedTerm) {
+        return true;
+      }
+
+      const transferValues = [
+        transfer.Serie,
+        transfer.Folio,
+        transfer.empresa?.Nombre,
+        transfer.Empresa?.Nombre,
+        transfer.almacen_origen?.Nombre,
+        transfer.almacen_destino?.Nombre,
+        transfer.Concepto,
+        transfer.FechaRegistro,
+        transfer.Estado
+      ];
+
+      return transferValues.some(value =>
+        String(value ?? '').toLowerCase().includes(normalizedTerm)
+      );
+    });
+
     this.pageIndex = 0;
     this.updatePagination();
-    return;
   }
-
-  this.filteredTransfers = this.transfers.filter(transfer => {
-    const transferValues = [
-      transfer.Serie,
-      transfer.Folio,
-      transfer.empresa?.Nombre,
-      transfer.Empresa?.Nombre,
-      transfer.almacen_origen?.Nombre,
-      transfer.almacen_destino?.Nombre,
-      transfer.Concepto,
-      transfer.FechaRegistro,
-      transfer.Estado
-    ];
-
-    return transferValues.some(value =>
-      String(value ?? '').toLowerCase().includes(normalizedTerm)
-    );
-  });
-
-  this.pageIndex = 0;
-  this.updatePagination();
-}
 
   onSearch(): void {
     this.filterTransfers(this.searchTerm);
   }
 
-  onInputChange(): void{
-    if (!this.searchTerm.trim()){
-      this.filteredTransfers = [...this.transfers];
-      this.pageIndex = 0;
-      this.updatePagination();
+  onInputChange(): void {
+    if (!this.searchTerm.trim()) {
+      this.filterTransfers('');
     }
   }
 
+  onCompanyChange(): void {
+    this.selectedCompanyId = this.selectedCompanyId ?? null;
+    this.filterTransfers(this.searchTerm);
+  }
   getPagedData(): getTransfersdto[] {
     const start = this.pageIndex * this.pageSize;
     const end = start + this.pageSize;
@@ -137,6 +143,24 @@ getAllTransfers(): void {
   nextPage(): void {
     if (this.pageIndex < this.numberOfPages -1){
       this.pageIndex++;
+    }
+  }
+
+
+  loadCompanies(): void {
+    const companiesMap = new Map<number, EmpresaSelect>();
+    this.transfers.forEach(transfer => {
+      if (transfer.empresa) {
+        companiesMap.set(transfer.empresa.IDEmpresa, transfer.empresa);
+      }
+    });
+
+    this.companies = [...companiesMap.values()].sort((companyA, companyB) =>
+      companyA.Nombre.localeCompare(companyB.Nombre)
+    );
+
+    if (this.selectedCompanyId !== null && !companiesMap.has(this.selectedCompanyId)) {
+      this.selectedCompanyId = null;
     }
   }
 

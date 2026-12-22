@@ -34,6 +34,15 @@
         </div>
       </div>
 
+      <div class="company-column">
+        <ng-select id="empresa" name="empresa" placeholder="Todas las empresas" [(ngModel)]="selectedCompanyId"
+          (change)="onCompanyChange()" appendTo="body">
+          @for (empresa of companies; track empresa.IDEmpresa) {
+            <ng-option [value]="empresa.IDEmpresa">{{empresa.Nombre}}</ng-option>
+          }
+        </ng-select>
+      </div>
+
       @if (isloading === false && filteredTransfers.length > 0) {
         <div class="excel-column">
           <button
@@ -71,7 +80,7 @@
               @for (transfer of getPagedData(); track transfer.IDTraspaso ?? $index){
                 @if (transfer.IDTraspaso !==undefined){
                   <tr class="table__row">
-                    <td class="table__data">{{transfer.FechaRegistro | date:'dd/MM/yyyy'}}</td>
+                    <td class="table__data">{{transfer.FechaRegistro | date:'dd/MM/yyyy':'UTC'}}</td>
                     <td class="table__data">{{transfer.Folio}}</td>
                     <td class="table__data">{{transfer.empresa?.Nombre}}</td>
                     <td class="table__data">{{transfer.almacen_origen?.Nombre}}</td>
@@ -125,7 +134,7 @@
         @if (isloading) {
           <div class="load"></div>
         } @else {
-          @if (searchTerm.trim().length > 0) {
+          @if (searchTerm.trim().length > 0 || selectedCompanyId !== null) {
             <div class="message"> No se encontraron traspasos</div>
           } @else {
             <div class="message"> No hay traspasos registrados </div>
