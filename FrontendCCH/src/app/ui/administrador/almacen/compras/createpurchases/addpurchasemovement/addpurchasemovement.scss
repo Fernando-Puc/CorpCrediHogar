@@ -69,3 +69,17 @@
   max-height: 150px !important;
   overflow-y: auto !important;
 }
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.new-product {
+  margin-bottom: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #ff5252;
+  cursor: pointer;
+}

@@ -63,6 +63,9 @@
         </div>
       </form>
     </div>
+    @if (errorMessage) {
+      <span class="error-message">{{ errorMessage }}</span>
+    }
     <div class="actions">
       <action-button variant="cancel" text="Cancelar"
         (click)="formGroup.dirty ? openDialog():closeDialog()"></action-button>

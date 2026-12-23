@@ -2,7 +2,7 @@ import { Linea, Marca, UnidadMedida } from './../../../../core/models/catalogs';
 import { createProductDto } from './../../../../core/models/products';
 import { ProductsService } from './../../../../core/services/products.service';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {ReactiveFormsModule, FormGroup, FormBuilder, FormControl, FormsModule,} from '@angular/forms';
 import { TextInputComponent } from '../../../generic components/input/input.component.';
@@ -11,7 +11,7 @@ import { makeRequired } from '../../../../core/validators/makeRequired.validator
 import { Router } from '@angular/router';
 import { CatalogsService } from '../../../../core/services/catalogs.service';
 import { ResponseGet } from '../../../../core/models/responses';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmUnsavedComponent } from '../../../dialog/confirm-unsaved/confirm-unsaved.component';
 import { UNSAVED_DIALOG } from '../../../../core/models/dialog';
 
@@ -35,12 +35,15 @@ export class Createproducts {
   formGroup: FormGroup;
   Marca: Marca[] = [];
   UnidadMedida: UnidadMedida[] = [];
+  errorMessage: string = '';
 
   constructor(
     private router: Router,
     private catalogs: CatalogsService,
     private  productService: ProductsService,
     private dialog: MatDialog,
+    private changeDetectorRef: ChangeDetectorRef,
+    @Optional() private dialogRef: MatDialogRef<Createproducts, number> | null,
   ) {
     this.formGroup = new FormGroup({
       codigo: new FormControl('', [makeRequired]),
@@ -80,17 +83,26 @@ export class Createproducts {
 
       this.productService.createproduct(createProductDto).subscribe(
         (response) => {
-          console.log('Producto creado exitosamente', response);
+          if (this.dialogRef) {
+            this.dialogRef.close(response.data?.IDProducto);
+            return;
+          }
           this.router.navigate(['administrador/productos']);
         },
         (error) => {
-          console.error('Error al registrar el producto', error);
+          this.errorMessage = error.error?.message ?? 'No se pudo registrar el producto';
+          this.changeDetectorRef.markForCheck();
         }
       )
     }
   }
 
   closeDialog(){
+    if (this.dialogRef) {
+      this.dialogRef.close();
+      return;
+    }
+
     this.dialog.closeAll();
     this.router.navigate(['administrador/productos']);
   }

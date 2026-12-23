@@ -2,7 +2,7 @@ import { UnidadMedida } from './../../../../../../core/models/catalogs';
 import { CommonModule } from '@angular/common';
 import { Component, Inject, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TextInputComponent } from '../../../../../generic components/input/input.component.';
 import { ActionButtonComponent } from '../../../../../generic components/actionButton/actionButton.component';
@@ -10,6 +10,8 @@ import { makeRequired } from '../../../../../../core/validators/makeRequired.val
 import { getWarehousesDto } from '../../../../../../core/models/catalogs';
 import { getproductsDto } from '../../../../../../core/models/products';
 import { PurchaseMovementDraft, PurchaseMovementView } from '../../../../../../core/models/purchases';
+import { ProductsService } from '../../../../../../core/services/products.service';
+import { Createproducts } from '../../../../productos/createproducts/createproducts';
 import { calculateMovement } from '../../../../../../core/utils/purchase-calc';
 
 export interface PurchaseMovementDialogData {
@@ -41,6 +43,9 @@ export class Addpurchasemovement {
   constructor(
     private dialogRef: MatDialogRef<Addpurchasemovement, PurchaseMovementView>,
     @Inject(MAT_DIALOG_DATA) public data: PurchaseMovementDialogData,
+    private dialog: MatDialog,
+    private productsService: ProductsService,
+    private changeDetectorRef: ChangeDetectorRef,
   ) {
     this.products = data.products;
     this.warehouses = data.warehouses;
@@ -70,6 +75,35 @@ export class Addpurchasemovement {
   searchWarehouse = (term: string, item: getWarehousesDto): boolean => {
   return `${item.Codigo} ${item.Nombre}`.toLowerCase().includes(term.trim().toLowerCase());
 };
+
+  // Abre el formulario de producto encima y selecciona el que se creó.
+  openCreateProduct(): void {
+    const dialogRef = this.dialog.open<Createproducts, void, number>(Createproducts, {
+      width: '1000px',
+      maxWidth: '90vw',
+      disableClose: true,
+    });
+
+    dialogRef.afterClosed().subscribe(IDProducto => {
+      if (!IDProducto) return;
+
+      this.productsService.getProducts().subscribe({
+        next: response => {
+          // También actualiza la lista que usa la compra.
+          this.data.products.splice(0, this.data.products.length, ...response.data);
+          this.products = [...response.data];
+          // El ng-select debe tener la lista nueva antes de seleccionar.
+          this.changeDetectorRef.detectChanges();
+          this.formGroup.patchValue({ producto: IDProducto });
+          this.changeDetectorRef.markForCheck();
+        },
+        error: () => {
+          this.errorMessage = 'El producto se registró, pero no se pudo actualizar la lista';
+          this.changeDetectorRef.markForCheck();
+        },
+      });
+    });
+  }
 
   get preview() {
     const v = this.formGroup.value;

@@ -17,8 +17,8 @@ export class ProductsService{
       return this.http.get<ResponseGet<getproductsDto[]>>(this.URL+'productos');
     }
 
-    createproduct(product: createProductDto): Observable<ResponsePPD>{
-      return this.http.post<ResponsePPD>(this.URL + "registrarproducto", product );
+    createproduct(product: createProductDto): Observable<ResponsePPD & { data?: { IDProducto: number } }>{
+      return this.http.post<ResponsePPD & { data?: { IDProducto: number } }>(this.URL + "registrarproducto", product );
     }
 
     getProduct(IDProducto:number): Observable<ResponseGet<getproductDto>>{

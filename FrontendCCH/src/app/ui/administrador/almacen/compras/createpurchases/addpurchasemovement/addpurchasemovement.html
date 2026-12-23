@@ -4,7 +4,10 @@
   <form [formGroup]="formGroup">
     <div class="yForm">
   <div class="x space">
-    <label>Producto</label>
+    <div class="label-row">
+      <label>Producto</label>
+      <button type="button" class="new-product" (click)="openCreateProduct()">+ Nuevo producto</button>
+    </div>
     <ng-select #ProductSelect class= "product-select product-select--limited" [items]="products" bindLabel="codigo" bindValue="IDProducto"
       [clearable]="false" formControlName="producto" [searchFn]="searchProduct"
       placeholder="Busca por código o nombre">
