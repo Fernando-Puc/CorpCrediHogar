@@ -21,6 +21,7 @@ export interface PurchaseMovementDto {
   Cantidad: number;
   Precio: number;
   DescuentoPorcentaje: number;
+  Descuento?: number;
   TasaIVA: number;
 }
 
@@ -42,6 +43,7 @@ export interface PurchaseMovementDraft {
   cantidad: string | null;
   precio: string | null;
   descuentoPorcentaje: string | null;
+  tipoDescuento?: 'porcentaje' | 'importe';
   tasaIVA: number;
   IDEmpresa?: number | null;
 }

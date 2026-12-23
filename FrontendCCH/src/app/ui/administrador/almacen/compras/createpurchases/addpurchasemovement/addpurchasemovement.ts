@@ -12,7 +12,7 @@ import { getproductsDto } from '../../../../../../core/models/products';
 import { PurchaseMovementDraft, PurchaseMovementView } from '../../../../../../core/models/purchases';
 import { ProductsService } from '../../../../../../core/services/products.service';
 import { Createproducts } from '../../../../productos/createproducts/createproducts';
-import { calculateMovement } from '../../../../../../core/utils/purchase-calc';
+import { calculateMovement, round2 } from '../../../../../../core/utils/purchase-calc';
 
 export interface PurchaseMovementDialogData {
   products: getproductsDto[];
@@ -35,6 +35,11 @@ export class Addpurchasemovement {
   isEdit: boolean;
   errorMessage: string = '';
 
+  descuentoOptions = [
+    { value: 'porcentaje', label: '%' },
+    { value: 'importe', label: '$' },
+  ];
+
   ivaOptions = [
     { value: 0.16, label: '16 %' },
     { value: 0, label: '0 %' },
@@ -52,12 +57,16 @@ export class Addpurchasemovement {
     this.isEdit = !!data.movement;
 
     const m = data.movement;
+    // Si el porcentaje no da el descuento exacto, se capturó por importe.
+    const porImporte = !!m && round2(m.Neto * (m.DescuentoPorcentaje / 100)) !== m.Descuento;
+
     this.formGroup = new FormGroup({
       producto: new FormControl(m?.IDProducto ?? '', [makeRequired]),
       almacen: new FormControl(m?.IDAlmacen ?? '', [makeRequired]),
       cantidad: new FormControl(m ? String(m.Cantidad) : '', [makeRequired]),
       precio: new FormControl(m ? String(m.Precio) : '', [makeRequired]),
-      descuentoPorcentaje: new FormControl(m ? String(m.DescuentoPorcentaje) : '0'),
+      tipoDescuento: new FormControl(porImporte ? 'importe' : 'porcentaje'),
+      descuentoPorcentaje: new FormControl(m ? String(porImporte ? m.Descuento : m.DescuentoPorcentaje) : '0'),
       tasaIVA: new FormControl(m?.TasaIVA ?? 0.16),
     });
 
@@ -107,12 +116,21 @@ export class Addpurchasemovement {
 
   get preview() {
     const v = this.formGroup.value;
+    const descuento = Number(v.descuentoPorcentaje) || 0;
+    const esImporte = v.tipoDescuento === 'importe';
+
     return calculateMovement(
       Number(v.cantidad) || 0,
       Number(v.precio) || 0,
-      Number(v.descuentoPorcentaje) || 0,
+      esImporte ? 0 : descuento,
       Number(v.tasaIVA ?? 0),
+      esImporte ? descuento : undefined,
     );
+  }
+
+  // Reinicia el valor para no confundir pesos con porcentaje.
+  onDiscountTypeChange(): void {
+    this.formGroup.patchValue({ descuentoPorcentaje: '0' });
   }
 
   onSave(): void {
@@ -126,7 +144,9 @@ export class Addpurchasemovement {
     const v = this.formGroup.value;
     const cantidad = Number(v.cantidad);
     const precio = Number(v.precio);
-    const pct = Number(v.descuentoPorcentaje || 0);
+    const descuento = Number(v.descuentoPorcentaje || 0);
+    const esImporte = v.tipoDescuento === 'importe';
+    const neto = round2(cantidad * precio);
     const tasa = Number(v.tasaIVA ?? 0.16);
 
     if (!Number.isFinite(cantidad) || cantidad <= 0) {
@@ -137,14 +157,21 @@ export class Addpurchasemovement {
       this.errorMessage = 'El precio no es válido';
       return;
     }
-    if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
-      this.errorMessage = 'El descuento debe estar entre 0 y 100';
+    if (!Number.isFinite(descuento) || descuento < 0) {
+      this.errorMessage = 'El descuento no es válido';
+      return;
+    }
+    if (esImporte ? descuento > neto : descuento > 100) {
+      this.errorMessage = esImporte
+        ? 'El descuento no puede ser mayor al importe del producto'
+        : 'El descuento debe estar entre 0 y 100';
       return;
     }
 
     const producto = this.products.find(p => p.IDProducto === Number(v.producto));
     const almacen = this.warehouses.find(w => w.IDAlmacen === Number(v.almacen));
-    const calc = calculateMovement(cantidad, precio, pct, tasa);
+    const pct = !esImporte ? descuento : neto > 0 ? round2((descuento / neto) * 100) : 0;
+    const calc = calculateMovement(cantidad, precio, pct, tasa, esImporte ? descuento : undefined);
 
     this.dialogRef.close({
       IDProducto: Number(v.producto),

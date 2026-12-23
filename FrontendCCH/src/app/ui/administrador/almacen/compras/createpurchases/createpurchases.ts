@@ -226,6 +226,7 @@ export class Createpurchases implements OnInit {
         Cantidad: m.Cantidad,
         Precio: m.Precio,
         DescuentoPorcentaje: m.DescuentoPorcentaje,
+        Descuento: m.Descuento,
         TasaIVA: m.TasaIVA,
       })),
     };

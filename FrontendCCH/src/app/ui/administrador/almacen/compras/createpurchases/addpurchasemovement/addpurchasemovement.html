@@ -83,8 +83,14 @@
       <div class="x">
         <text-input type="text" label="Precio" [controller]="formGroup.get('precio')"> </text-input>
       </div>
+      <div class="x space">
+        <label>Tipo desc.</label>
+        <ng-select [items]="descuentoOptions" bindLabel="label" bindValue="value" [clearable]="false"
+          [searchable]="false" formControlName="tipoDescuento" (change)="onDiscountTypeChange()" appendTo="body">
+        </ng-select>
+      </div>
       <div class="x">
-        <text-input type="text" label="Descuento %" [controller]="formGroup.get('descuentoPorcentaje')"> </text-input>
+        <text-input type="text" label="Descuento" [controller]="formGroup.get('descuentoPorcentaje')"> </text-input>
       </div>
       <div class="x space">
         <label>IVA</label>
