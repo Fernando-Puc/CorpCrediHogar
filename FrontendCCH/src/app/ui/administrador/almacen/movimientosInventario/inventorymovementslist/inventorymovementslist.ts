@@ -1,11 +1,13 @@
 
 import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
 import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
 import { ActionButtonComponent } from '../../../../generic components/actionButton/actionButton.component';
 import { SafeHtmlPipe } from '../../../../../core/shared/shared/pipes/safeHtml.pipe';
 import { getInventoryMovementDto } from '../../../../../core/models/inventorymovements';
-import { cancelIcon, chevronLeftIcon, eyeIcon, trashIcon } from '../../../../../core/shared/shared/constants/icons.constants';
+import { EmpresaSelect } from '../../../../../core/models/catalogs';
+import { cancelIcon, chevronLeftIcon, chevronRightIcon, eyeIcon, trashIcon } from '../../../../../core/shared/shared/constants/icons.constants';
 import { InventoryMovementsService } from '../../../../../core/services/inventorymovements.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -16,7 +18,7 @@ import * as XLSX from 'xlsx-js-style';
 
 @Component({
   selector: 'app-inventorymovementslist',
-  imports: [FormsModule, CommonModule, ActionButtonComponent, SafeHtmlPipe],
+  imports: [FormsModule, CommonModule, NgSelectModule, ActionButtonComponent, SafeHtmlPipe],
   templateUrl: './inventorymovementslist.html',
   styleUrl: './inventorymovementslist.scss',
 })
@@ -29,10 +31,12 @@ export class Inventorymovementslist implements OnInit {
   movementsCount: number = 0;
   numberOfPages: number = 0;
   searchTerm: string = '';
+  companies: EmpresaSelect[] = [];
+  selectedCompanyId: number | null = null;
   isresult: boolean = true;
   isloading: boolean = true;
   errorMessage: string = '';
-  paginationIcons = { left: chevronLeftIcon, right: chevronLeftIcon };
+  paginationIcons = { left: chevronLeftIcon, right: chevronRightIcon };
   actionIcons = [eyeIcon, trashIcon, cancelIcon];
 
   constructor(
@@ -52,11 +56,10 @@ export class Inventorymovementslist implements OnInit {
     this.service.getMovements().subscribe({
       next: response => {
         this.movements = Array.isArray(response.data) ? [...response.data] : [];
-        this.filteredMovements = [...this.movements];
-        this.pageIndex = 0;
+        this.loadCompanies();
         this.isresult = this.movements.length > 0;
         this.isloading = false;
-        this.updatePagination();
+        this.filterMovements(this.searchTerm);
         this.ChangeDetectorRef.markForCheck();
       },
       error: () => {
@@ -73,6 +76,24 @@ export class Inventorymovementslist implements OnInit {
     });
   }
 
+  // Obtiene las empresas que tienen movimientos registrados, sin repetir.
+  loadCompanies(): void {
+    const companiesMap = new Map<number, EmpresaSelect>();
+    this.movements.forEach(movement => {
+      if (movement.empresa) {
+        companiesMap.set(movement.empresa.IDEmpresa, movement.empresa);
+      }
+    });
+
+    this.companies = [...companiesMap.values()].sort((companyA, companyB) =>
+      companyA.Nombre.localeCompare(companyB.Nombre)
+    );
+
+    if (this.selectedCompanyId !== null && !companiesMap.has(this.selectedCompanyId)) {
+      this.selectedCompanyId = null;
+    }
+  }
+
   updatePagination(): void {
     this.movementsCount = this.filteredMovements.length;
     this.numberOfPages = this.movementsCount > 0
@@ -87,14 +108,15 @@ export class Inventorymovementslist implements OnInit {
   filterMovements(term: string): void {
     const normalizedTerm = term.trim().toLowerCase();
 
-    if (!normalizedTerm) {
-      this.filteredMovements = [...this.movements];
-      this.pageIndex = 0;
-      this.updatePagination();
-      return;
-    }
-
     this.filteredMovements = this.movements.filter(movement => {
+      if (this.selectedCompanyId !== null && movement.empresa?.IDEmpresa !== this.selectedCompanyId) {
+        return false;
+      }
+
+      if (!normalizedTerm) {
+        return true;
+      }
+
       const movementValues = [
         movement.Serie,
         movement.Folio,
@@ -120,10 +142,14 @@ export class Inventorymovementslist implements OnInit {
 
   onInputChange(): void {
     if (!this.searchTerm.trim()) {
-      this.filteredMovements = [...this.movements];
-      this.pageIndex = 0;
-      this.updatePagination();
+      this.filterMovements('');
     }
+  }
+
+  onCompanyChange(): void {
+    // Al limpiar el select, ng-select puede devolver undefined.
+    this.selectedCompanyId = this.selectedCompanyId ?? null;
+    this.filterMovements(this.searchTerm);
   }
 
   getPagedData(): getInventoryMovementDto[] {

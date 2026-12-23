@@ -33,6 +33,15 @@
           </div>
         </div>
 
+        <div class="company-column">
+          <ng-select id="empresa" name="empresa" placeholder="Todas las empresas" [(ngModel)]="selectedCompanyId"
+            (change)="onCompanyChange()" appendTo="body">
+            @for (empresa of companies; track empresa.IDEmpresa) {
+              <ng-option [value]="empresa.IDEmpresa">{{empresa.Nombre}}</ng-option>
+            }
+          </ng-select>
+        </div>
+
         @if (isloading === false && filteredMovements.length > 0) {
           <div class="excel-column">
             <button
@@ -123,7 +132,7 @@
         @if (isloading) {
           <div class="load"></div>
         } @else {
-          @if (searchTerm.trim().length > 0) {
+          @if (searchTerm.trim().length > 0 || selectedCompanyId !== null) {
             <div class="message"> No se encontraron movimientos de inventario</div>
           } @else {
             <div class="message"> No hay movimientos de inventario registrados </div>

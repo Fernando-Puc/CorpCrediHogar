@@ -26,6 +26,7 @@ export interface ExistenciaDto {
 
     empresa?: {
       IDEmpresa: number;
+      Folio: string;
       Nombre: string;
     };
 

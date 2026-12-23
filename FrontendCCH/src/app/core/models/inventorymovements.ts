@@ -13,6 +13,7 @@ export interface getInventoryMovementDto {
 
   empresa?: {
     IDEmpresa: number;
+    Folio: string;
     Nombre: string;
     RFC: string;
     domicilio: DomicilioMovement | null
