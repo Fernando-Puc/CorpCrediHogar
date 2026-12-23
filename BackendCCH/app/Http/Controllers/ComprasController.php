@@ -216,6 +216,21 @@ class ComprasController extends Controller
     }
 
 
+    // Usa el importe del descuento o lo calcula con el porcentaje.
+    private function CalcularDescuento(array $m, float $neto): float
+    {
+        $descuento = isset($m['Descuento'])
+            ? round((float) $m['Descuento'], 2)
+            : round($neto * (($m['DescuentoPorcentaje'] ?? 0) / 100), 2);
+
+        if ($descuento > $neto) {
+            throw new \Exception('El descuento no puede ser mayor al importe del producto.');
+        }
+
+        return $descuento;
+    }
+
+
     //Registrar Compra
     public function CrearCompra(Request $request)
     {
@@ -237,6 +252,7 @@ class ComprasController extends Controller
                 'movimientos.*.Cantidad' => 'required|numeric|gt:0',
                 'movimientos.*.Precio' => 'required|numeric|min:0',
                 'movimientos.*.DescuentoPorcentaje' => 'nullable|numeric|min:0|max:100',
+                'movimientos.*.Descuento' => 'nullable|numeric|min:0',
                 'movimientos.*.TasaIVA' => 'nullable|numeric|min:0|max:1',
             ]
         );
@@ -292,7 +308,7 @@ class ComprasController extends Controller
 
                     //Calculo de neto, descuento e IVA
                     $neto = round($m['Cantidad'] * $m['Precio'], 2);
-                    $descuento = round($neto * ($pct / 100), 2);
+                    $descuento = $this->CalcularDescuento($m, $neto);
                     $iva = round(($neto - $descuento) * $tasa, 2);
 
                     CompraDetalle::create([
@@ -513,7 +529,7 @@ class ComprasController extends Controller
             $pct = $m['DescuentoPorcentaje'] ?? 0;
 
             $neto = round($m['Cantidad'] * $m['Precio'], 2);
-            $descuento = round($neto * ($pct / 100), 2);
+            $descuento = $this->CalcularDescuento($m, $neto);
             $iva = round(($neto - $descuento) * $tasa, 2);
 
             CompraDetalle::create([
@@ -606,6 +622,7 @@ class ComprasController extends Controller
             'movimientos.*.Cantidad' => 'required|numeric|gt:0',
             'movimientos.*.Precio' => 'required|numeric|min:0',
             'movimientos.*.DescuentoPorcentaje' => 'nullable|numeric|min:0|max:100',
+            'movimientos.*.Descuento' => 'nullable|numeric|min:0',
             'movimientos.*.TasaIVA' => 'nullable|numeric|min:0|max:1',
         ]);
 
@@ -709,6 +726,7 @@ class ComprasController extends Controller
             'movimientos.*.Cantidad' => 'required|numeric|gt:0',
             'movimientos.*.Precio' => 'required|numeric|min:0',
             'movimientos.*.DescuentoPorcentaje' => 'nullable|numeric|min:0|max:100',
+            'movimientos.*.Descuento' => 'nullable|numeric|min:0',
             'movimientos.*.TasaIVA' => 'nullable|numeric|min:0|max:1',
         ]);
 
