@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { Createpurchases } from './ui/administrador/almacen/compras/createpurchases/createpurchases';
 
 export const routes: Routes = [
     {
@@ -117,6 +118,12 @@ export const routes: Routes = [
       },
       {
         path:'almacen/crearcompra',
+        canDeactivate: [(c: Createpurchases) => c.guardarAlSalir()],
+        loadComponent:() => import('./ui/administrador/almacen/compras/createpurchases/createpurchases').then(c=>c.Createpurchases)
+      },
+      {
+        path:'almacen/borradorcompra/:IDCompra',
+        canDeactivate: [(c: Createpurchases) => c.guardarAlSalir()],
         loadComponent:() => import('./ui/administrador/almacen/compras/createpurchases/createpurchases').then(c=>c.Createpurchases)
       },
       {

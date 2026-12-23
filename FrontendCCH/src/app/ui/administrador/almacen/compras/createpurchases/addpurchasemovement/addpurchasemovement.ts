@@ -9,13 +9,14 @@ import { ActionButtonComponent } from '../../../../../generic components/actionB
 import { makeRequired } from '../../../../../../core/validators/makeRequired.validator';
 import { getWarehousesDto } from '../../../../../../core/models/catalogs';
 import { getproductsDto } from '../../../../../../core/models/products';
-import { PurchaseMovementView } from '../../../../../../core/models/purchases';
+import { PurchaseMovementDraft, PurchaseMovementView } from '../../../../../../core/models/purchases';
 import { calculateMovement } from '../../../../../../core/utils/purchase-calc';
 
 export interface PurchaseMovementDialogData {
   products: getproductsDto[];
   warehouses: getWarehousesDto[];
   movement?: PurchaseMovementView;
+  draft?: PurchaseMovementDraft | null;
 }
 
 @Component({
@@ -54,6 +55,11 @@ export class Addpurchasemovement {
       descuentoPorcentaje: new FormControl(m ? String(m.DescuentoPorcentaje) : '0'),
       tasaIVA: new FormControl(m?.TasaIVA ?? 0.16),
     });
+
+    // Recupera el producto que quedó sin guardar.
+    if (data.draft) {
+      this.formGroup.patchValue(data.draft);
+    }
   }
 
 

@@ -2,7 +2,7 @@ import { Injectable, Service } from '@angular/core';
 import { ConstantsService } from './constants.service';
 import { HttpClient } from '@angular/common/http';
 import { ResponseGet, ResponsePPD } from '../models/responses';
-import { createPurchaseDto, getPurchaseDto, getPurchasesDto } from '../models/purchases';
+import { createPurchaseDto, getPurchaseDto, getPurchasesDto, purchaseDraftDto } from '../models/purchases';
 import { Observable } from 'rxjs';
 import { getProvidersDto } from '../models/catalogs';
 
@@ -26,6 +26,10 @@ export class PurchasesService{
 
   createPurchase(purchase: createPurchaseDto): Observable<ResponsePPD>{
     return this.http.post<ResponsePPD>(this.URL + "crearcompra", purchase);
+  }
+
+  saveDraft(draft: purchaseDraftDto, id: number | null): Observable<ResponsePPD>{
+    return this.http.post<ResponsePPD>(this.URL + 'guardarborrador' + (id ? `/${id}` : ''), draft);
   }
 
   cancelPurchase(id: number): Observable<ResponsePPD>{

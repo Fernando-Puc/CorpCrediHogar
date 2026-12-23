@@ -26,6 +26,10 @@ export class Viewpurchases implements OnInit{
     })
   }
 
+  isDraft(estado?: string | null): boolean {
+    return String(estado ?? '').toLowerCase() === 'borrador';
+  }
+
   isCancelled(estado?: string | null): boolean {
     return String(estado ?? '').toLowerCase() === 'cancelada';
   }
