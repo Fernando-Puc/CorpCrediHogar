@@ -81,6 +81,7 @@ class ComprasController extends Controller
             'Impuestos' => (float) $compra->Impuestos,
             'Total' => (float) $compra->Total,
             'Estado' => $compra->Estado,
+            'ProductoPendiente' => $compra->ProductoPendiente,
 
             // Empresa emisora
             'empresa' => $empresa ? [
@@ -227,6 +228,7 @@ class ComprasController extends Controller
                 'Folio' => 'required|string|max:255',
                 'IDProveedor' => 'required|integer',
                 'Concepto' => 'required|string|max:255',
+                'IDBorrador' => 'nullable|integer',
 
                 //movimientos
                 'movimientos' => 'required|array|min:1',
@@ -244,7 +246,10 @@ class ComprasController extends Controller
         }
 
         //Folio y Serie Unicos de una compra
-        $duplicada = Compras::where('Folio', $request->input('Folio'))->where('Serie', $request->input('Serie'))->exists();
+        $duplicada = Compras::where('Folio', $request->input('Folio'))
+            ->where('Serie', $request->input('Serie'))
+            ->where('IDCompra', '!=', $request->input('IDBorrador') ?? 0)
+            ->exists();
 
         if ($duplicada) {
             return ResponseHelper::error('El folio y serie ya existen en una compra', 400);
@@ -252,6 +257,21 @@ class ComprasController extends Controller
 
         try {
             $compra = DB::transaction(function () use ($request) {
+                // Si viene de un borrador, se reemplaza por la compra registrada.
+                if ($request->filled('IDBorrador')) {
+                    $borrador = Compras::where('IDCompra', $request->input('IDBorrador'))
+                        ->where('Estado', 'borrador')
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$borrador) {
+                        throw new \Exception('El borrador ya no está disponible.');
+                    }
+
+                    CompraDetalle::where('IDCompra', $borrador->IDCompra)->delete();
+                    $borrador->delete();
+                }
+
                 $compra = Compras::create([
                     'Serie' => $request->input('Serie'),
                     'Folio' => $request->input('Folio'),
@@ -451,7 +471,7 @@ class ComprasController extends Controller
                 ->where('compra_detalle.IDProducto', $d->IDProducto)
                 ->where('almacenes.IDEmpresa', $IDEmpresa)
                 ->where('compras.IDCompra', '!=', $compra->IDCompra)
-                ->whereRaw('LOWER(compras.Estado) != ?', ['cancelada'])
+                ->whereRaw('LOWER(compras.Estado) = ?', ['registrada'])
                 ->where('compra_detalle.Cantidad', '>', 0)
                 ->orderByDesc('compras.FechaRegistro')
                 ->orderByDesc('compras.IDCompra')
@@ -481,7 +501,7 @@ class ComprasController extends Controller
 
 
     //crea los movimientos, actualiza las existencias, calcula costos y actualiza totales de la compra.
-    private function AplicarMovimientos(Compras $compra, array $movimientos)
+    private function AplicarMovimientos(Compras $compra, array $movimientos, bool $afectaInventario = true)
     {
         $totalProductos = 0;
         $subtotal = 0;
@@ -510,38 +530,40 @@ class ComprasController extends Controller
                 'Total' => $neto - $descuento + $iva,
             ]);
 
+            // Un borrador no afecta existencias ni costos.
+            if ($afectaInventario) {
+                // Costo real por unidad con descuento y sin IVA.
+                $costoUnitario = ($neto - $descuento) / $m['Cantidad'];
 
-            // Costo real por unidad con descuento y sin IVA.
-            $costoUnitario = ($neto - $descuento) / $m['Cantidad'];
+                // Actualizar costo promedio y último costo por empresa.
+                $this->ActualizarCostoEmpresa(
+                    (int) $m['IDProducto'],
+                    (int) $m['IDAlmacen'],
+                    (float) $m['Cantidad'],
+                    (float) $costoUnitario
+                );
 
-            // Actualizar costo promedio y último costo por empresa.
-            $this->ActualizarCostoEmpresa(
-                (int) $m['IDProducto'],
-                (int) $m['IDAlmacen'],
-                (float) $m['Cantidad'],
-                (float) $costoUnitario
-            );
+                // Buscar existencia del producto en el almacén.
+                $existencia = Existencias::where('IDAlmacen', $m['IDAlmacen'])
+                    ->where('IDProducto', $m['IDProducto'])
+                    ->lockForUpdate()
+                    ->first();
 
-            // Buscar existencia del producto en el almacén.
-            $existencia = Existencias::where('IDAlmacen', $m['IDAlmacen'])
-                ->where('IDProducto', $m['IDProducto'])
-                ->lockForUpdate()
-                ->first();
+                if (!$existencia) {
+                    $existencia = new Existencias([
+                        'IDAlmacen' => $m['IDAlmacen'],
+                        'IDProducto' => $m['IDProducto'],
+                        'Existencia' => 0,
+                    ]);
+                }
 
-            if (!$existencia) {
-                $existencia = new Existencias([
-                    'IDAlmacen' => $m['IDAlmacen'],
-                    'IDProducto' => $m['IDProducto'],
-                    'Existencia' => 0,
-                ]);
+                // Incrementar únicamente las unidades del almacén.
+                $existencia->Existencia =
+                    (float) $existencia->Existencia + (float) $m['Cantidad'];
+
+                $existencia->UltimaActualizacion = now();
+                $existencia->save();
             }
-
-            // Incrementar únicamente las unidades del almacén.
-            $existencia->Existencia =
-                (float) $existencia->Existencia + (float) $m['Cantidad'];
-
-            $existencia->UltimaActualizacion = now();
-            $existencia->save();
 
             $totalProductos += $m['Cantidad'];
             $subtotal += $neto;
@@ -558,6 +580,74 @@ class ComprasController extends Controller
         ]);
     }
 
+    //Guardar borrador (no afecta existencias ni costos)
+    public function GuardarBorrador(Request $request, $id = null)
+    {
+        $compra = $id ? Compras::find($id) : new Compras();
+
+        if (!$compra) {
+            return ResponseHelper::error('Borrador no encontrado', 404);
+        }
+
+        if ($id && strtolower($compra->Estado) !== 'borrador') {
+            return ResponseHelper::error('La compra ya no es un borrador', 400);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'Serie' => 'nullable|string|max:10',
+            'Folio' => 'nullable|string|max:255',
+            'IDProveedor' => 'nullable|integer|exists:proveedores,IDProveedor',
+            'Concepto' => 'nullable|string|max:255',
+            'ProductoPendiente' => 'nullable|array',
+
+            'movimientos' => 'nullable|array',
+            'movimientos.*.IDProducto' => 'required|integer|exists:productos,IDProducto',
+            'movimientos.*.IDAlmacen' => 'required|integer|exists:almacenes,IDAlmacen',
+            'movimientos.*.Cantidad' => 'required|numeric|gt:0',
+            'movimientos.*.Precio' => 'required|numeric|min:0',
+            'movimientos.*.DescuentoPorcentaje' => 'nullable|numeric|min:0|max:100',
+            'movimientos.*.TasaIVA' => 'nullable|numeric|min:0|max:1',
+        ]);
+
+        if ($validator->fails()) {
+            return ResponseHelper::error($validator->errors()->first(), 400);
+        }
+
+        //Serie y folio únicos, solo cuando ya se capturaron ambos
+        if ($request->filled('Serie') && $request->filled('Folio')) {
+            $duplicada = Compras::where('Folio', $request->input('Folio'))
+                ->where('Serie', $request->input('Serie'))
+                ->where('IDCompra', '!=', $id ?? 0)
+                ->exists();
+
+            if ($duplicada) {
+                return ResponseHelper::error('El folio y serie ya existen en otra compra', 400);
+            }
+        }
+
+        try {
+            DB::transaction(function () use ($compra, $request) {
+                $compra->fill([
+                    'Serie' => $request->input('Serie'),
+                    'Folio' => $request->input('Folio'),
+                    'IDProveedor' => $request->input('IDProveedor'),
+                    'FechaRegistro' => now()->toDateString(),
+                    'Concepto' => $request->input('Concepto') ?? 'Compra',
+                    'Estado' => 'borrador',
+                    'ProductoPendiente' => $request->input('ProductoPendiente'),
+                ])->save();
+
+                CompraDetalle::where('IDCompra', $compra->IDCompra)->delete();
+
+                $this->AplicarMovimientos($compra, $request->input('movimientos') ?? [], false);
+            });
+
+            return ResponseHelper::success($compra, 'Borrador guardado correctamente');
+        } catch (\Exception $e) {
+            return ResponseHelper::error('Error al guardar el borrador: ' . $e->getMessage(), 500);
+        }
+    }
+
     //Cancelar Compra
     public function CancelarCompra($id)
     {
@@ -569,6 +659,10 @@ class ComprasController extends Controller
 
         if (strtolower($compra->Estado) === 'cancelada') {
             return ResponseHelper::error('La compra ya esta cancelada', 400);
+        }
+
+        if (strtolower($compra->Estado) === 'borrador') {
+            return ResponseHelper::error('La compra todavía es un borrador', 400);
         }
 
         try {
@@ -596,6 +690,10 @@ class ComprasController extends Controller
 
         if (strtolower($compra->Estado) === 'cancelada') {
             return ResponseHelper::error('No se puede modificar una compra cancelada', 400);
+        }
+
+        if (strtolower($compra->Estado) === 'borrador') {
+            return ResponseHelper::error('La compra todavía es un borrador', 400);
         }
 
         $validator = Validator::make($request->all(), [
@@ -653,7 +751,7 @@ class ComprasController extends Controller
         }
     }
 
-    //Eliminar Compra en caso de estar cancelada
+    //Eliminar Compra en caso de estar cancelada o ser borrador
     public function EliminarCompra($id)
     {
         $compra = Compras::find($id);
@@ -662,8 +760,8 @@ class ComprasController extends Controller
             return ResponseHelper::error('Compra no encontrada', 404);
         }
 
-        if (strtolower($compra->Estado) !== 'cancelada') {
-            return ResponseHelper::error('Solo se puede eliminar la compra si está cancelada.');
+        if (!in_array(strtolower($compra->Estado), ['cancelada', 'borrador'])) {
+            return ResponseHelper::error('Solo se pueden eliminar compras canceladas o borradores.', 400);
         }
 
         try {
@@ -696,7 +794,7 @@ class ComprasController extends Controller
             ->leftJoin('proveedores', 'compras.IDProveedor', '=', 'proveedores.IDProveedor')
             ->where('compra_detalle.IDProducto', $request->input('IDProducto'))
             ->where('almacenes.IDEmpresa', $request->input('IDEmpresa'))
-            ->whereRaw('LOWER(compras.Estado) != ?', ['cancelada'])
+            ->whereRaw('LOWER(compras.Estado) = ?', ['registrada'])
             ->select(
                 'compra_detalle.IDMovimiento',
                 'compras.FechaRegistro',
