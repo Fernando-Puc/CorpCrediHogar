@@ -2,8 +2,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { SafeHtmlPipe } from '../../../../../core/shared/shared/pipes/safeHtml.pipe';
 import { ExistenciaDto } from '../../../../../core/models/existences';
+import { EmpresaSelect } from '../../../../../core/models/catalogs';
 import { chevronLeftIcon, chevronRightIcon, eyeIcon } from '../../../../../core/shared/shared/constants/icons.constants';
 import { MatDialog } from '@angular/material/dialog';
 import { ExistencesService } from '../../../../../core/services/existence.service';
@@ -12,7 +14,7 @@ import { Viewexistence } from '../viewexistence/viewexistence';
 
 @Component({
   selector: 'app-existenceslist',
-  imports: [FormsModule, CommonModule, SafeHtmlPipe],
+  imports: [FormsModule, CommonModule, NgSelectModule, SafeHtmlPipe],
   templateUrl: './existenceslist.html',
   styleUrl: './existenceslist.scss',
 })
@@ -27,6 +29,10 @@ export class Existenceslist implements OnInit {
   numberOfPages: number = 0;
 
   searchTerm: string = '';
+  companies: EmpresaSelect[] = [];
+  branches: { IDSucursal: number; Nombre: string }[] = [];
+  selectedCompanyId: number | null = null;
+  selectedBranchId: number | null = null;
   isresult: boolean = true;
   isloading: boolean = true;
 
@@ -61,12 +67,12 @@ export class Existenceslist implements OnInit {
           }
         );
 
-        this.filteredExistences = [...this.existences];
-        this.pageIndex = 0;
+        this.loadCompanies();
+        this.loadBranches();
         this.isresult = this.existences.length > 0;
         this.isloading = false;
 
-        this.updatePagination();
+        this.filterExistences(this.searchTerm);
         this.changeDetectorRef.markForCheck();
       },
 
@@ -84,6 +90,47 @@ export class Existenceslist implements OnInit {
     });
   }
 
+  loadCompanies(): void {
+    const companiesMap = new Map<number, EmpresaSelect>();
+    this.existences.forEach(existence => {
+      const empresa = existence.almacen?.empresa;
+      if (empresa) {
+        companiesMap.set(empresa.IDEmpresa, empresa);
+      }
+    });
+
+    this.companies = [...companiesMap.values()].sort((companyA, companyB) =>
+      companyA.Nombre.localeCompare(companyB.Nombre)
+    );
+
+    if (this.selectedCompanyId !== null && !companiesMap.has(this.selectedCompanyId)) {
+      this.selectedCompanyId = null;
+    }
+  }
+
+  // Obtiene las sucursales con existencias. Si hay una empresa seleccionada,
+  // solo muestra las sucursales donde esa empresa tiene existencias.
+  loadBranches(): void {
+    const branchesMap = new Map<number, { IDSucursal: number; Nombre: string }>();
+    this.existences.forEach(existence => {
+      const sucursal = existence.almacen?.sucursal;
+      const matchesCompany = this.selectedCompanyId === null
+        || existence.almacen?.empresa?.IDEmpresa === this.selectedCompanyId;
+
+      if (sucursal?.IDSucursal && matchesCompany) {
+        branchesMap.set(sucursal.IDSucursal, { IDSucursal: sucursal.IDSucursal, Nombre: sucursal.Nombre });
+      }
+    });
+
+    this.branches = [...branchesMap.values()].sort((branchA, branchB) =>
+      branchA.Nombre.localeCompare(branchB.Nombre)
+    );
+
+    if (this.selectedBranchId !== null && !branchesMap.has(this.selectedBranchId)) {
+      this.selectedBranchId = null;
+    }
+  }
+
   updatePagination(): void {
     this.existenceCount = this.filteredExistences.length;
 
@@ -99,14 +146,19 @@ export class Existenceslist implements OnInit {
   filterExistences(term: string): void {
     const normalizedTerm = term.trim().toLowerCase();
 
-    if (!normalizedTerm) {
-      this.filteredExistences = [...this.existences];
-      this.pageIndex = 0;
-      this.updatePagination();
-      return;
-    }
-
     this.filteredExistences = this.existences.filter(existence => {
+      if (this.selectedCompanyId !== null && existence.almacen?.empresa?.IDEmpresa !== this.selectedCompanyId) {
+        return false;
+      }
+
+      if (this.selectedBranchId !== null && existence.almacen?.sucursal?.IDSucursal !== this.selectedBranchId) {
+        return false;
+      }
+
+      if (!normalizedTerm) {
+        return true;
+      }
+
       const existenceValues = [
         existence.IDExistencia,
         existence.almacen?.empresa?.Nombre,
@@ -134,10 +186,19 @@ export class Existenceslist implements OnInit {
 
   onInputChange(): void {
     if (!this.searchTerm.trim()) {
-      this.filteredExistences = [...this.existences];
-      this.pageIndex = 0;
-      this.updatePagination();
+      this.filterExistences('');
     }
+  }
+
+  onCompanyChange(): void {
+    this.selectedCompanyId = this.selectedCompanyId ?? null;
+    this.loadBranches();
+    this.filterExistences(this.searchTerm);
+  }
+
+  onBranchChange(): void {
+    this.selectedBranchId = this.selectedBranchId ?? null;
+    this.filterExistences(this.searchTerm);
   }
 
   getPagedData(): ExistenciaDto[] {

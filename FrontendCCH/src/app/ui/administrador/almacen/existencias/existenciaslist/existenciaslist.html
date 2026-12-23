@@ -200,7 +200,7 @@
 
                     <td class="table__data">{{ existence.CodigoAlmacen }}</td>
                     <td class="table__data">{{ existence.NombreAlmacen }}</td>
-                    <td class="table__data">{{ existence.Existencia }}</td>
+                    <td class="table__data">{{ existence.Existencia | number:'1.0-2' }}</td>
                     <td class="table__data">
                       {{ existence.UltimaActualizacion ? (existence.UltimaActualizacion | date:'dd/MM/yyyy HH:mm') : 'Sin actualización' }}
                     </td>
