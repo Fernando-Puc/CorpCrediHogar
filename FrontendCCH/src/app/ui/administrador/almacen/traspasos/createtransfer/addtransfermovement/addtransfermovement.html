@@ -68,47 +68,42 @@
     </div>
   }
 
-  <div class="yForm">
-    <div class="x">
+  <div class="stock">
+    @if (existenciaActual !== null && existenciaDestino !== null) {
+      <div class="stock__card">
+        <small>Origen</small>
+        <strong>{{ data.NombreAlmacenOrigen }}</strong>
+        <div class="stock__row">
+          <div>
+            <span>Existencia</span>
+            <b>{{ existenciaActual | number: '1.0-4' }}</b>
+          </div>
+          <div>
+            <span>Disponible</span>
+            <b [class.stock__negative]="cantidadCapturada > existenciaActual">{{ existenciaActual - cantidadCapturada | number: '1.0-4' }}</b>
+          </div>
+        </div>
+      </div>
 
-    </div>
+      <div class="stock__card">
+        <small>Destino</small>
+        <strong>{{ data.NombreAlmacenDestino }}</strong>
+        <div class="stock__row">
+          <div>
+            <span>Existencia</span>
+            <b>{{ existenciaDestino | number: '1.0-4' }}</b>
+          </div>
+          <div>
+            <span>Disponible</span>
+            <b>{{ existenciaDestino + cantidadCapturada | number: '1.0-4' }}</b>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="stock__empty">Selecciona un producto para ver sus existencias</div>
+    }
   </div>
 
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-  
-    <div class="yForm">
-    <div class="x">
-    
-    </div>
-  </div>
 
   <div class="actions">
     <action-button

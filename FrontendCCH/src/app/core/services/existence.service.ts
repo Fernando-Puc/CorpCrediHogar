@@ -18,6 +18,10 @@ export class ExistencesService {
     return this.http.get<ResponseGet<ExistenciaDto[]>>( this.URL);
   }
 
+  getWarehouseExistences(IDAlmacen: number): Observable<ResponseGet<ExistenciaDto[]>> {
+    return this.http.get<ResponseGet<ExistenciaDto[]>>(this.URL + '?IDAlmacen=' + IDAlmacen);
+  }
+
   getExistences(IDProducto: number, IDEmpresa: number): Observable<ResponseGet<ExistenciaDto[]>> {
     return this.http.get<ResponseGet<ExistenciaDto[]>>(
       this.URL + '?IDProducto=' + IDProducto + '&IDEmpresa=' + IDEmpresa
