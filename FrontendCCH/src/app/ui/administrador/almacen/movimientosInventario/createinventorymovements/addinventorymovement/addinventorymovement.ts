@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TextInputComponent } from '../../../../../generic components/input/input.component.';
@@ -8,6 +8,8 @@ import { SafeHtmlPipe } from '../../../../../../core/shared/shared/pipes/safeHtm
 import { Empresas, getWarehouseDto, getWarehousesDto } from '../../../../../../core/models/catalogs';
 import { getproductsDto } from '../../../../../../core/models/products';
 import { InventoryMovementView } from '../../../../../../core/models/inventorymovements';
+import { ExistenciaDto } from '../../../../../../core/models/existences';
+import { ExistencesService } from '../../../../../../core/services/existence.service';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Addtransfermovement } from '../../../traspasos/createtransfer/addtransfermovement/addtransfermovement';
 import { makeRequired } from '../../../../../../core/validators/makeRequired.validator';
@@ -15,6 +17,9 @@ import { makeRequired } from '../../../../../../core/validators/makeRequired.val
 export interface InventoryMovementDialogData{
   products: getproductsDto[];
   movement?: InventoryMovementView;
+  IDAlmacen: number;
+  NombreAlmacen: string;
+  tipoMovimiento: 'Entrada' | 'Salida';
 }
 
 
@@ -25,15 +30,18 @@ export interface InventoryMovementDialogData{
   templateUrl: './addinventorymovement.html',
   styleUrl: './addinventorymovement.scss',
 })
-export class Addinventorymovement{
+export class Addinventorymovement implements OnInit {
 
   formgroup: FormGroup;
   products: getproductsDto[];
+  existences: ExistenciaDto[] | null = null;
   isEdit: boolean;
   errorMessage: string = '';
 
   constructor(private dialogRef: MatDialogRef<Addinventorymovement, InventoryMovementView >, 
     @Inject(MAT_DIALOG_DATA) public data: InventoryMovementDialogData,
+    private existencesService: ExistencesService,
+    private changeDetectorRef: ChangeDetectorRef,
   ){
     this.products = data.products;
     this.isEdit = !!data.movement;
@@ -45,6 +53,43 @@ export class Addinventorymovement{
       
       cantidad: new FormControl(movement ? String(movement.Cantidad): '' ,[makeRequired]),
     });
+  }
+
+  ngOnInit(): void {
+    this.existencesService.getWarehouseExistences(this.data.IDAlmacen).subscribe({
+      next: (response) => {
+        this.existences = response.data;
+        this.changeDetectorRef.markForCheck();
+      },
+      error: () => {
+        this.errorMessage = 'No se pudieron cargar las existencias del almacén';
+        this.changeDetectorRef.markForCheck();
+      },
+    });
+  }
+
+  get esSalida(): boolean {
+    return this.data.tipoMovimiento === 'Salida';
+  }
+
+  // Si el producto no está en el almacén, su existencia es 0.
+  get existenciaActual(): number | null {
+    const IDProducto = Number(this.formgroup.value.producto);
+    if (!this.existences || !IDProducto) return null;
+
+    const existencia = this.existences.find(e => Number(e.IDProducto) === IDProducto);
+
+    return Number(existencia?.Existencia ?? 0);
+  }
+
+  get cantidadCapturada(): number {
+    return Number(this.formgroup.value.cantidad) || 0;
+  }
+
+  // La salida resta existencias y la entrada las suma.
+  get existenciaFinal(): number {
+    const actual = this.existenciaActual ?? 0;
+    return this.esSalida ? actual - this.cantidadCapturada : actual + this.cantidadCapturada;
   }
 
   searchProduct = (term: string, item: getproductsDto): boolean => {
@@ -69,6 +114,11 @@ export class Addinventorymovement{
 
     if (!Number.isFinite(IDProducto) || IDProducto <= 0) {
       this.errorMessage = 'Selecciona un producto válido';
+      return;
+    }
+
+    if (this.esSalida && this.existenciaActual !== null && cantidad > this.existenciaActual) {
+      this.errorMessage = `Solo hay ${this.existenciaActual} en existencia`;
       return;
     }
 

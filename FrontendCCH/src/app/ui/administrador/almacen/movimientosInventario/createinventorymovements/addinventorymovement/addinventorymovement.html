@@ -68,46 +68,29 @@
     </div>
   }
 
-  <div class="yForm">
-    <div class="x">
-
-    </div>
-  </div>
-
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-
-    <div class="yForm">
-    <div class="x">
-      
-    </div>
-  </div>
-  
-    <div class="yForm">
-    <div class="x">
-    
-    </div>
+  <div class="stock">
+    @if (existenciaActual !== null) {
+      <div class="stock__card">
+        <small>{{ data.tipoMovimiento }}</small>
+        <strong>{{ data.NombreAlmacen }}</strong>
+        <div class="stock__row">
+          <div>
+            <span>Existencia</span>
+            <b>{{ existenciaActual | number: '1.0-4' }}</b>
+          </div>
+          <div>
+            <span>{{ esSalida ? 'Saldrán' : 'Entrarán' }}</span>
+            <b>{{ cantidadCapturada | number: '1.0-4' }}</b>
+          </div>
+          <div>
+            <span>Quedarán</span>
+            <b [class.stock__negative]="existenciaFinal < 0">{{ existenciaFinal | number: '1.0-4' }}</b>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="stock__empty">Selecciona un producto para ver su existencia</div>
+    }
   </div>
 
   <div class="actions">

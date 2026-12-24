@@ -130,9 +130,19 @@ export class Createinventorymovements implements OnInit{
       return;
     }
 
+    const tipoMovimiento = this.formgroup.get('tipoMovimiento')?.value;
+
+    if (!tipoMovimiento) {
+      this.errorMessage = 'Selecciona primero el tipo de movimiento';
+      return;
+    }
+
     const data: InventoryMovementDialogData = {
       products: this.products,
       movement: index !== undefined ? this.movements[index] : undefined,
+      IDAlmacen,
+      NombreAlmacen: this.warehouses.find(w => Number(w.IDAlmacen) === IDAlmacen)?.Nombre ?? '',
+      tipoMovimiento,
     };
 
     const dialogRef = this.dialog.open(Addinventorymovement, {
