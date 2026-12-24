@@ -72,8 +72,8 @@
         </div>
         <div>
           <label class="bold">Estado</label>
-          <span class="status" [class.status--cancelled]="isCancelled(purchase?.Estado)">
-            {{ purchase?.Estado }}
+          <span class="status" [class.status--cancelled]="isCancelled(purchase?.Estado)" [class.status--pending]="isDraft(purchase?.Estado)">
+            {{ isDraft(purchase?.Estado) ? 'Pendiente' : purchase?.Estado }}
           </span>
         </div>
       </div>
@@ -109,7 +109,7 @@
               <td class="table__data numeric">{{ m.Cantidad }}</td>
               <td class="table__data numeric">{{ m.Precio | currency }}</td>
               <td class="table__data numeric">{{ m.DescuentoPorcentaje }}%</td>
-              <td class="table__data numeric">{{ (m.Precio * (1- m.DescuentoPorcentaje / 100)) | currency: '$'}}</td>
+              <td class="table__data numeric">{{ ((m.Neto - m.Descuento) / m.Cantidad) | currency: '$'}}</td>
               <td class="table__data numeric">{{ m.Neto | currency }}</td>
               <td class="table__data numeric">{{ m.IVA | currency }}</td>
               <td class="table__data numeric">{{ m.Total | currency }}</td>

@@ -91,6 +91,7 @@ Route::delete('catalogs/eliminaralmacen/{id}', [AlmacenesController::class, 'Eli
 Route::get('compras/obtenercompras', [ComprasController::class, 'ObtenerCompras']);
 Route::get('compras/vercompra/{id}', [ComprasController::class, 'VerCompra']);
 Route::post('compras/crearcompra', [ComprasController::class, 'CrearCompra']);
+Route::post('compras/guardarborrador/{id?}', [ComprasController::class, 'GuardarBorrador']);
 Route::put('/compras/actualizarcompra/{id}', [ComprasController::class, 'ActualizarCompra']);
 Route::put('/compras/{id}/cancelar', [ComprasController::class, 'CancelarCompra']);
 Route::delete('compras/eliminarcompra/{id}', [ComprasController::class, 'EliminarCompra']);

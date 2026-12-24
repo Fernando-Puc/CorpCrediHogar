@@ -1,4 +1,26 @@
 ::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items {
-    max-height: 200px !important; /* Altura máxima */
-    overflow-y: auto !important;  /* Muestra el scroll vertical */
+    max-height: 200px !important; 
+    overflow-y: auto !important;
+}
+
+:host-context(mat-dialog-container) {
+  .mainContainer {
+    min-height: 0;
+    padding-top: 60px;
+    padding-bottom: 60px;
+    border: none;
+  }
+
+  .subExpandBorder {
+    padding-top: 35px;
+    padding-bottom: 35px;
+  }
+
+  .yForm + .yForm {
+    margin-top: 20px;
+  }
+
+  .actions {
+    margin-top: 25px;
+  }
 }

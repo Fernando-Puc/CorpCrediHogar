@@ -21,6 +21,11 @@ class Compras extends Model
         'Impuestos',
         'Total',
         'Estado',
+        'ProductoPendiente',
+    ];
+
+    protected $casts = [
+        'ProductoPendiente' => 'array',
     ];
 
     public function detalle()

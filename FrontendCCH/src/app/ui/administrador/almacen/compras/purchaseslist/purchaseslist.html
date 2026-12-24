@@ -91,8 +91,8 @@
                     <td class="table__data">{{ purchase.proveedor?.Nombre }}</td>
                     <td class="table__data">{{ purchase.Total | currency:' $' }}</td>
                     <td class="table__data">
-                      <span class="status" [class.status--cancelled]="isCancelled(purchase)">
-                        {{ purchase.Estado }}
+                      <span class="status" [class.status--cancelled]="isCancelled(purchase)" [class.status--pending]="isDraft(purchase)">
+                        {{ getEstado(purchase) }}
                       </span>
                     </td>
                     <td class="table__data">
@@ -101,7 +101,13 @@
                           <span (click)="viewPurchase(purchase.IDCompra)" [innerHTML]="actionIcons[0] | safeHtml"></span>
                         </button>
 
-                        @if (!isCancelled(purchase)) {
+                        @if (isDraft(purchase)) {
+                          <button type="button" title="Continuar compra">
+                            <span (click)="continueDraft(purchase.IDCompra)" [innerHTML]="actionIcons[3] | safeHtml"></span>
+                          </button>
+                        }
+
+                        @if (!isCancelled(purchase) && !isDraft(purchase)) {
                           <button type="button" title="Cancelar compra" [innerHTML]="actionIcons[2] | safeHtml" (click)="cancelPurchase(purchase.IDCompra)">
                           </button>
                         } @else {

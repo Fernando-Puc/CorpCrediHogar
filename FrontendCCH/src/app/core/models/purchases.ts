@@ -21,6 +21,7 @@ export interface PurchaseMovementDto {
   Cantidad: number;
   Precio: number;
   DescuentoPorcentaje: number;
+  Descuento?: number;
   TasaIVA: number;
 }
 
@@ -36,7 +37,28 @@ export interface PurchaseMovementView extends PurchaseMovementDto {
   Total: number;
 }
 
+export interface PurchaseMovementDraft {
+  producto: number | string | null;
+  almacen: number | string | null;
+  cantidad: string | null;
+  precio: string | null;
+  descuentoPorcentaje: string | null;
+  tipoDescuento?: 'porcentaje' | 'importe';
+  tasaIVA: number;
+  IDEmpresa?: number | null;
+}
+
+export interface purchaseDraftDto {
+  ProductoPendiente?: PurchaseMovementDraft | null;
+  Serie: string | null;
+  Folio: string | null;
+  IDProveedor: number | null;
+  Concepto: string;
+  movimientos: PurchaseMovementDto[];
+}
+
 export interface createPurchaseDto {
+  IDBorrador?: number | null;
   Serie: string;
   Folio: string;
   IDProveedor: number;
@@ -63,6 +85,7 @@ export interface getPurchaseDto {
   Impuestos: number;
   Total: number;
   Estado: string;
+  ProductoPendiente?: PurchaseMovementDraft | null;
 
   empresa?: EmpresaCompraDto | null;
 

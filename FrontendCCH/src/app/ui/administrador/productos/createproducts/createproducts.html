@@ -58,21 +58,14 @@
             }
           </div>
           <div class="x">
-          @if (!formGroup.get('sinClaveSAT')?.value) {
-            <text-input
-              type="text"
-              label="Clave SAT"
-              [controller]="formGroup.get('claveSAT')">
-            </text-input>
-          }
-
-          <mat-checkbox formControlName="sinClaveSAT">
-            Sin clave SAT
-          </mat-checkbox>
-        </div>
+            <text-input type="text" label="Clave SAT" [controller]="formGroup.get('claveSAT')"> </text-input>
+          </div>
         </div>
       </form>
     </div>
+    @if (errorMessage) {
+      <span class="error-message">{{ errorMessage }}</span>
+    }
     <div class="actions">
       <action-button variant="cancel" text="Cancelar"
         (click)="formGroup.dirty ? openDialog():closeDialog()"></action-button>

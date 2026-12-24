@@ -226,7 +226,13 @@
       <action-button
         variant="cancel"
         text="Cancelar"
-        (click)="(formgroup.dirty || movimientos.length > 0) ? openDialog() : closeDialog()">
+        (click)="formgroup.dirty ? openDialog() : closeDialog()">
+      </action-button>
+
+      <action-button
+        variant="cancel"
+        text="Guardar como pendiente"
+        (click)="guardarBorrador()">
       </action-button>
 
       <action-button

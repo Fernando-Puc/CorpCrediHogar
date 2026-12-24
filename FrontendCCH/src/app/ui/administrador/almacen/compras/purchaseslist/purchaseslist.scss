@@ -10,6 +10,11 @@
     background: #fde8e8;
     color: #d00000;
   }
+
+  &--pending {
+    background: #e3effd;
+    color: #1a5fb4;
+  }
 }
 
 .message--error {

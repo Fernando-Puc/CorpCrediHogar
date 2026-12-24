@@ -6,7 +6,7 @@ import { ActionButtonComponent } from '../../../../generic components/actionButt
 import { SafeHtmlPipe } from '../../../../../core/shared/shared/pipes/safeHtml.pipe';
 import { getPurchasesDto } from '../../../../../core/models/purchases';
 import { EmpresaSelect } from '../../../../../core/models/catalogs';
-import { chevronLeftIcon, chevronRightIcon, eyeIcon, trashIcon, cancelIcon } from '../../../../../core/shared/shared/constants/icons.constants';
+import { chevronLeftIcon, chevronRightIcon, eyeIcon, trashIcon, cancelIcon, editIcon } from '../../../../../core/shared/shared/constants/icons.constants';
 import { PurchasesService } from '../../../../../core/services/purchases.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -35,7 +35,7 @@ export class Purchaseslist implements OnInit {
   isloading: boolean = true;
   errorMessage: string = '';
   paginationIcons = { left: chevronLeftIcon, right: chevronRightIcon };
-  actionIcons = [eyeIcon, trashIcon, cancelIcon];
+  actionIcons = [eyeIcon, trashIcon, cancelIcon, editIcon];
 
   constructor(
     private router: Router,
@@ -118,7 +118,7 @@ export class Purchaseslist implements OnInit {
         purchase.proveedor?.Nombre,
         purchase.Concepto,
         purchase.FechaRegistro,
-        purchase.Estado,
+        this.getEstado(purchase),
         purchase.Total
       ];
       return purchaseValues.some(value => String(value ?? '').toLowerCase().includes(normalizedTerm));
@@ -170,6 +170,19 @@ export class Purchaseslist implements OnInit {
 
   isCancelled(purchase: getPurchasesDto): boolean {
     return String(purchase.Estado ?? '').toLowerCase() === 'cancelada';
+  }
+
+  isDraft(purchase: getPurchasesDto): boolean {
+    return String(purchase.Estado ?? '').toLowerCase() === 'borrador';
+  }
+
+  // El borrador se muestra como pendiente.
+  getEstado(purchase: getPurchasesDto): string {
+    return this.isDraft(purchase) ? 'Pendiente' : purchase.Estado;
+  }
+
+  continueDraft(IDCompra: number): void {
+    this.router.navigate(['administrador/almacen/borradorcompra', IDCompra]);
   }
 
   navigateToAddNew(): void {
@@ -246,7 +259,7 @@ export class Purchaseslist implements OnInit {
       Descuentos: toNumber(purchase.Descuentos),
       Impuestos: toNumber(purchase.Impuestos),
       Total: toNumber(purchase.Total),
-      Estado: purchase.Estado ?? ''
+      Estado: this.getEstado(purchase) ?? ''
     }));
 
     const worksheet: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet([

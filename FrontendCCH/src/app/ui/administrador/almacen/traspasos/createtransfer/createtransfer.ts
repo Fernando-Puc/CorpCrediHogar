@@ -166,9 +166,25 @@ export class Createtransfers implements OnInit {
       return;
     }
 
+    const IDAlmacenDestino = Number(this.formgroup.get('almacenDestino')?.value);
+
+    if (!IDAlmacenDestino) {
+      this.errorMessage = 'Selecciona primero el almacén de destino';
+      return;
+    }
+
+    if (IDAlmacenOrigen === IDAlmacenDestino) {
+      this.errorMessage = 'El almacén de origen y destino deben ser diferentes';
+      return;
+    }
+
     const data: TransferMovementDialogData = {
       products: this.products,
       movement: index !== undefined ? this.movimientos[index] : undefined,
+      IDAlmacenOrigen,
+      NombreAlmacenOrigen: this.warehouses.find(w => Number(w.IDAlmacen) === IDAlmacenOrigen)?.Nombre ?? '',
+      IDAlmacenDestino,
+      NombreAlmacenDestino: this.warehouses.find(w => Number(w.IDAlmacen) === IDAlmacenDestino)?.Nombre ?? '',
     };
 
     const dialogRef = this.dialog.open(Addtransfermovement, {

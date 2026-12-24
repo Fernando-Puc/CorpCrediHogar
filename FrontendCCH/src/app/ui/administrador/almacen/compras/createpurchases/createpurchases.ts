@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TextInputComponent } from '../../../../generic components/input/input.component.';
 import { ActionButtonComponent } from '../../../../generic components/actionButton/actionButton.component';
@@ -12,7 +12,7 @@ import { SafeHtmlPipe } from '../../../../../core/shared/shared/pipes/safeHtml.p
 import { editIcon, trashIcon } from '../../../../../core/shared/shared/constants/icons.constants';
 import { getProvidersDto, getWarehousesDto} from '../../../../../core/models/catalogs';
 import { getproductsDto } from '../../../../../core/models/products';
-import { createPurchaseDto, PurchaseMovementView } from '../../../../../core/models/purchases';
+import { createPurchaseDto, PurchaseMovementDraft, PurchaseMovementView } from '../../../../../core/models/purchases';
 import { ResponseGet } from '../../../../../core/models/responses';
 import { makeRequired } from '../../../../../core/validators/makeRequired.validator';
 import { CatalogsService } from '../../../../../core/services/catalogs.service';
@@ -22,7 +22,7 @@ import { round2 } from '../../../../../core/utils/purchase-calc';
 import { ConfirmUnsavedComponent } from '../../../../dialog/confirm-unsaved/confirm-unsaved.component';
 import { UNSAVED_DIALOG } from '../../../../../core/models/dialog';
 import { Addpurchasemovement, PurchaseMovementDialogData } from './addpurchasemovement/addpurchasemovement';
-import { from } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 
 @Component({
   selector: 'app-createpurchases',
@@ -55,10 +55,14 @@ export class Createpurchases implements OnInit {
 
   errorMessage: string = '';
   isSaving: boolean = false;
+  IDBorrador: number | null = null;
+  productoPendiente: PurchaseMovementDraft | null = null;
+  private salirSinGuardar: boolean = false;
   actionIcons = [editIcon, trashIcon];
 
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private catalogs: CatalogsService,
     private productss: ProductsService,
     private purchasesservice: PurchasesService,
@@ -75,6 +79,9 @@ export class Createpurchases implements OnInit {
   }
 
   ngOnInit(): void {
+    const IDCompra = Number(this.route.snapshot.paramMap.get('IDCompra'));
+    if (IDCompra) this.cargarBorrador(IDCompra);
+
     this.catalogs.getProviders().subscribe((response: ResponseGet<getProvidersDto[]>) => {
       this.providers = response.data;
       this.ChangeDetectorRef.markForCheck();
@@ -82,6 +89,7 @@ export class Createpurchases implements OnInit {
 
     this.catalogs.getWarehouses().subscribe((response: ResponseGet<getWarehousesDto[]>) => {
       this.warehouses = response.data;
+      this.filtrarAlmacenes();
 
       this.companies= Array.from(
         new Map(this.warehouses.map(w => [
@@ -124,6 +132,7 @@ export class Createpurchases implements OnInit {
       products: this.products,
       warehouses: this.filteredWarehouses,
       movement: index !== undefined ? this.movimientos[index] : undefined,
+      draft: index === undefined ? this.productoPendiente : null,
     };
 
     const dialogRef = this.dialog.open(Addpurchasemovement, {
@@ -132,6 +141,21 @@ export class Createpurchases implements OnInit {
       data,
       disableClose: true,
     });
+
+    // Al salir sin guardar, conserva lo capturado del producto nuevo.
+    if (index === undefined) {
+      dialogRef.beforeClosed().subscribe(result => {
+        const producto = dialogRef.componentInstance?.formGroup.getRawValue();
+        const tieneDatos = producto?.producto || producto?.almacen
+          || producto?.cantidad || producto?.precio;
+
+        this.productoPendiente = !result && tieneDatos ? producto : null;
+
+        if (this.productoPendiente) {
+          this.formgroup.markAsDirty();
+        }
+      });
+    }
 
     dialogRef.afterClosed().subscribe((result?: PurchaseMovementView) => {
       if (!result) return;
@@ -144,6 +168,7 @@ export class Createpurchases implements OnInit {
         this.movimientos = [...this.movimientos, result];
       }
 
+      this.formgroup.markAsDirty();
       this.calcularTotales();
       this.ChangeDetectorRef.markForCheck();
     });
@@ -151,6 +176,7 @@ export class Createpurchases implements OnInit {
 
   eliminarMovimiento(index: number): void {
     this.movimientos = this.movimientos.filter((_, i) => i !== index);
+    this.formgroup.markAsDirty();
     this.calcularTotales();
     this.ChangeDetectorRef.markForCheck();
   }
@@ -189,6 +215,7 @@ export class Createpurchases implements OnInit {
     }
 
     const createPurchase: createPurchaseDto = {
+      IDBorrador: this.IDBorrador,
       Serie: this.formgroup.value.serie,
       Folio: this.formgroup.value.folio,
       IDProveedor: Number(this.formgroup.value.proveedor),
@@ -199,6 +226,7 @@ export class Createpurchases implements OnInit {
         Cantidad: m.Cantidad,
         Precio: m.Precio,
         DescuentoPorcentaje: m.DescuentoPorcentaje,
+        Descuento: m.Descuento,
         TasaIVA: m.TasaIVA,
       })),
     };
@@ -207,16 +235,19 @@ export class Createpurchases implements OnInit {
 
     this.purchasesservice.createPurchase(createPurchase).subscribe({
       next: () => {
+        this.salirSinGuardar = true;
         this.router.navigate(['administrador/almacen/compras']);
       },
       error: (error: HttpErrorResponse) => {
         this.isSaving = false;
         this.errorMessage = error.error?.message ?? 'No se pudo registrar la compra';
+        this.ChangeDetectorRef.markForCheck();
       },
     });
   }
 
   closeDialog(): void {
+    this.salirSinGuardar = true;
     this.dialog.closeAll();
     this.router.navigate(['administrador/almacen/compras']);
 
@@ -242,14 +273,84 @@ export class Createpurchases implements OnInit {
     .includes(term.trim().toLowerCase());
   };
 
-  onCompanyChange(): void {
+  // Muestra solamente los almacenes de la empresa seleccionada.
+  private filtrarAlmacenes(): void {
     const IDEmpresa = Number(this.formgroup.get('empresa')?.value);
 
     this.filteredWarehouses = this.warehouses.filter(
       w => Number(w.empresa.IDEmpresa) === IDEmpresa
     );
+  }
 
+  // Carga los datos de un borrador para continuar la compra.
+  private cargarBorrador(IDCompra: number): void {
+    this.purchasesservice.getPurchase(IDCompra).subscribe({
+      next: ({ data }) => {
+        if (data.Estado.toLowerCase() !== 'borrador') {
+          this.closeDialog();
+          return;
+        }
+
+        this.IDBorrador = IDCompra;
+        this.movimientos = data.movimientos;
+        this.productoPendiente = data.ProductoPendiente ?? null;
+        this.formgroup.patchValue({
+          empresa: data.empresa?.IDEmpresa ?? data.ProductoPendiente?.IDEmpresa ?? '',
+          serie: data.Serie ?? '',
+          folio: data.Folio ?? '',
+          proveedor: data.IDProveedor ?? '',
+          concepto: data.Concepto,
+        });
+        this.filtrarAlmacenes();
+        this.calcularTotales();
+        this.ChangeDetectorRef.markForCheck();
+      },
+      error: () => this.closeDialog(),
+    });
+  }
+
+  // El borrador se guarda al salir de la pantalla.
+  guardarBorrador(): void {
+    this.router.navigate(['administrador/almacen/compras']);
+  }
+
+  guardarAlSalir(): boolean | Observable<boolean> {
+    const form = this.formgroup.value;
+    const vacio = !this.IDBorrador && !form.serie && !form.folio
+      && !form.proveedor && this.movimientos.length === 0 && !this.productoPendiente;
+
+    if (this.salirSinGuardar || this.isSaving || !this.formgroup.dirty || vacio) {
+      return true;
+    }
+
+    return this.purchasesservice.saveDraft({
+      Serie: form.serie || null,
+      Folio: form.folio || null,
+      IDProveedor: form.proveedor ? Number(form.proveedor) : null,
+      Concepto: form.concepto,
+      movimientos: this.movimientos,
+      ProductoPendiente: this.productoPendiente
+        ? { ...this.productoPendiente, IDEmpresa: Number(form.empresa) || null }
+        : null,
+    }, this.IDBorrador).pipe(
+      map(() => true),
+      catchError((error: HttpErrorResponse) => {
+        this.errorMessage = error.error?.message ?? 'No se pudo guardar el borrador';
+        this.ChangeDetectorRef.markForCheck();
+        return of(false);
+      })
+    );
+  }
+
+  onCompanyChange(): void {
+    this.filtrarAlmacenes();
     this.movimientos = [];
+
+    // El almacén pertenece a la empresa anterior.
+    if (this.productoPendiente) {
+      this.productoPendiente.almacen = '';
+    }
+
     this.calcularTotales();
     this.errorMessage = '';
 

@@ -9,7 +9,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { makeRequired } from '../../../../core/validators/makeRequired.validator';
 import { ResponseGet } from '../../../../core/models/responses';
 import { ActionButtonComponent } from "../../../generic components/actionButton/actionButton.component";
-import { MatCheckbox } from "@angular/material/checkbox";
 import { TextInputComponent } from "../../../generic components/input/input.component.";
 import { NgSelectModule } from "@ng-select/ng-select";
 import { CommonModule } from '@angular/common';
@@ -19,7 +18,7 @@ import { UNSAVED_DIALOG } from '../../../../core/models/dialog';
 @Component({
   selector: 'app-editproduct',
   standalone: true,
-  imports: [ActionButtonComponent, MatCheckbox, TextInputComponent, NgSelectModule, ReactiveFormsModule, CommonModule ],
+  imports: [ActionButtonComponent, TextInputComponent, NgSelectModule, ReactiveFormsModule, CommonModule ],
   templateUrl: './editproduct.html',
   styleUrl: './editproduct.scss',
 })
@@ -42,7 +41,6 @@ export class Editproduct implements OnInit {
           marca: new FormControl('', [makeRequired]),
           unidadMedida: new FormControl('', [makeRequired]),
           claveSAT: new FormControl('', [makeRequired]),
-          sinClaveSAT: new FormControl(false),
         });
 
         this.catalogs.getProductLines().subscribe((response: ResponseGet<Linea[]>) => {
