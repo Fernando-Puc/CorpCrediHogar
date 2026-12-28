@@ -9,6 +9,8 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { makeRequired } from '../../../../../core/validators/makeRequired.validator';
 import { ConfirmUnsavedComponent } from '../../../../dialog/confirm-unsaved/confirm-unsaved.component';
 import { UNSAVED_DIALOG } from '../../../../../core/models/dialog';
+import { nameValidator } from '../../../../../core/validators/nameValidator';
+import { lengthValidator } from '../../../../../core/validators/length.validator';
 
 @Component({
   selector: 'app-createline',
@@ -23,7 +25,7 @@ export class Createline {
 
   constructor(private catalogs: CatalogsService, private dialog: MatDialog, private dialogRef: MatDialogRef<Createline>){
     this.formGroup = new FormGroup({
-      nombre: new FormControl('', [makeRequired])
+      nombre: new FormControl('', [makeRequired, nameValidator, lengthValidator({min: 2, max: 10})])
     });
   }
 

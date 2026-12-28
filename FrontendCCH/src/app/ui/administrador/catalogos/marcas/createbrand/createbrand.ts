@@ -9,6 +9,8 @@ import { makeRequired } from '../../../../../core/validators/makeRequired.valida
 import { ConfirmUnsavedComponent } from '../../../../dialog/confirm-unsaved/confirm-unsaved.component';
 import { UNSAVED_DIALOG } from '../../../../../core/models/dialog';
 import { CreateBrandDto } from '../../../../../core/models/catalogs';
+import { nameValidator } from '../../../../../core/validators/nameValidator';
+import { lengthValidator } from '../../../../../core/validators/length.validator';
 
 @Component({
   selector: 'app-createbrand',
@@ -23,7 +25,7 @@ export class Createbrand {
 
   constructor(private catalogs: CatalogsService, private dialog: MatDialog, private dialogRef: MatDialogRef<Createbrand>){
     this.formGroup = new FormGroup({
-      nombre: new FormControl('', [makeRequired])
+      nombre: new FormControl('', [makeRequired, nameValidator, lengthValidator({min: 2, max: 10})])
     });
   }
 

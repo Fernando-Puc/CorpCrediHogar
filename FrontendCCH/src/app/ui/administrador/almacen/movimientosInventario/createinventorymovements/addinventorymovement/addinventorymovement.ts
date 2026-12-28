@@ -13,6 +13,7 @@ import { ExistencesService } from '../../../../../../core/services/existence.ser
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Addtransfermovement } from '../../../traspasos/createtransfer/addtransfermovement/addtransfermovement';
 import { makeRequired } from '../../../../../../core/validators/makeRequired.validator';
+import { numberValidator } from '../../../../../../core/validators/numberValidator';
 
 export interface InventoryMovementDialogData{
   products: getproductsDto[];
@@ -38,7 +39,7 @@ export class Addinventorymovement implements OnInit {
   isEdit: boolean;
   errorMessage: string = '';
 
-  constructor(private dialogRef: MatDialogRef<Addinventorymovement, InventoryMovementView >, 
+  constructor(private dialogRef: MatDialogRef<Addinventorymovement, InventoryMovementView >,
     @Inject(MAT_DIALOG_DATA) public data: InventoryMovementDialogData,
     private existencesService: ExistencesService,
     private changeDetectorRef: ChangeDetectorRef,
@@ -48,10 +49,10 @@ export class Addinventorymovement implements OnInit {
 
     const movement = data.movement;
     this.formgroup = new FormGroup({
-      producto: new FormControl( 
+      producto: new FormControl(
         movement?.IDProducto ?? '', [makeRequired]),
-      
-      cantidad: new FormControl(movement ? String(movement.Cantidad): '' ,[makeRequired]),
+
+      cantidad: new FormControl(movement ? String(movement.Cantidad): '' ,[makeRequired, numberValidator]),
     });
   }
 

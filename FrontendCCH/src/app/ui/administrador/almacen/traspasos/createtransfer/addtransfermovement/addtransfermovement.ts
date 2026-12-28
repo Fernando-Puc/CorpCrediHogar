@@ -14,6 +14,7 @@ import { getproductsDto } from '../../../../../../core/models/products';
 import { TransferMovementView } from '../../../../../../core/models/transfers';
 import { ExistenciaDto } from '../../../../../../core/models/existences';
 import { ExistencesService } from '../../../../../../core/services/existence.service';
+import { numberValidator } from '../../../../../../core/validators/numberValidator';
 
 export interface TransferMovementDialogData {
   products: getproductsDto[];
@@ -68,7 +69,7 @@ export class Addtransfermovement implements OnInit {
 
       cantidad: new FormControl(
         movement ? String(movement.Cantidad) : '',
-        [makeRequired]
+        [makeRequired, numberValidator]
       ),
     });
   }
@@ -169,4 +170,3 @@ export class Addtransfermovement implements OnInit {
     this.dialogRef.close();
   }
 }
- 

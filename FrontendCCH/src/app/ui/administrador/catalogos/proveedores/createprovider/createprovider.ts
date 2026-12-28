@@ -14,6 +14,11 @@ import { ActionButtonComponent } from '../../../../generic components/actionButt
 import { ConfirmSaveComponent } from '../../../../dialog/confirm-save/confirm-save.component';
 import { UNSAVED_DIALOG, NOT_FOUND_POSTALG } from '../../../../../core/models/dialog';
 import { ConfirmUnsavedComponent } from '../../../../dialog/confirm-unsaved/confirm-unsaved.component';
+import { lengthValidator } from '../../../../../core/validators/length.validator';
+import { nameValidator } from '../../../../../core/validators/nameValidator';
+import { rfcValidator } from '../../../../../core/validators/rfc.validator';
+import { numberValidator } from '../../../../../core/validators/numberValidator';
+import { UpperAlphanumericValidator } from '../../../../../core/validators/AlphanumericUpper.validator';
 
 @Component({
   selector: 'app-createprovider',
@@ -40,17 +45,16 @@ export class Createprovider implements OnInit {
     private dialog: MatDialog,
   ) {
     this.formGroup = new FormGroup({
-      codigo: new FormControl('', [makeRequired]),
-      nombre: new FormControl('', [makeRequired]),
-      rfc: new FormControl('', [makeRequired]),
-
-      pais: new FormControl('Mexico', [makeRequired] ),
-      codigoPostal: new FormControl('', [makeRequired]),
+      codigo: new FormControl('', [makeRequired, UpperAlphanumericValidator, lengthValidator({min: 3, max: 10})]),
+      nombre: new FormControl('', [makeRequired, nameValidator, lengthValidator({ min: 2, max: 30 })]),
+      rfc: new FormControl('', [makeRequired, rfcValidator]),
+      pais: new FormControl('Mexico', [makeRequired]),
+      codigoPostal: new FormControl('', [makeRequired, numberValidator ,lengthValidator({min: 5, max: 5})]),
       estado: new FormControl('', [makeRequired]),
       municipio: new FormControl('', [makeRequired]),
       ciudad: new FormControl('', [makeRequired]),
       colonia: new FormControl('', [makeRequired]),
-      calle: new FormControl(''),
+      calle: new FormControl('', [makeRequired, lengthValidator({min: 5, max: 30})]),
       numInterior: new FormControl(''),
       numExterior: new FormControl(''),
     });

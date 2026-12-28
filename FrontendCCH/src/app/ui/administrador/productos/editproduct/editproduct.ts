@@ -14,6 +14,10 @@ import { NgSelectModule } from "@ng-select/ng-select";
 import { CommonModule } from '@angular/common';
 import { ConfirmUnsavedComponent } from '../../../dialog/confirm-unsaved/confirm-unsaved.component';
 import { UNSAVED_DIALOG } from '../../../../core/models/dialog';
+import { UpperAlphanumericValidator } from '../../../../core/validators/AlphanumericUpper.validator';
+import { claveSatValidator } from '../../../../core/validators/claveSat.validator';
+import { lengthValidator } from '../../../../core/validators/length.validator';
+import { min } from 'rxjs';
 
 @Component({
   selector: 'app-editproduct',
@@ -35,12 +39,12 @@ export class Editproduct implements OnInit {
   constructor(private router: Router, private catalogs: CatalogsService,
   private route: ActivatedRoute, private productService: ProductsService, private dialog: MatDialog,  ) {
         this.formGroup = new FormGroup({
-          codigo: new FormControl('', [makeRequired]),
-          nombre: new FormControl('', [makeRequired]),
-          linea: new FormControl('', [makeRequired]),
-          marca: new FormControl('', [makeRequired]),
-          unidadMedida: new FormControl('', [makeRequired]),
-          claveSAT: new FormControl('', [makeRequired]),
+      codigo: new FormControl('', [makeRequired, UpperAlphanumericValidator]),
+      nombre: new FormControl('', [makeRequired, lengthValidator({min: 5, max: 40})]),
+      linea: new FormControl('', [makeRequired]),
+      marca: new FormControl('', [makeRequired]),
+      unidadMedida: new FormControl('', [makeRequired]),
+      claveSAT: new FormControl('', [makeRequired, claveSatValidator]),
         });
 
         this.catalogs.getProductLines().subscribe((response: ResponseGet<Linea[]>) => {
@@ -86,6 +90,7 @@ export class Editproduct implements OnInit {
   onSubmit(){
     if (this.formGroup.invalid){
       this.formGroup.markAllAsTouched();
+      return;
     }
 
     if(this.IDProducto === undefined){

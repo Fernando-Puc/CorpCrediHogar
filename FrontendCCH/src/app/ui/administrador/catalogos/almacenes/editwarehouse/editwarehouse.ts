@@ -12,6 +12,9 @@ import { makeRequired } from '../../../../../core/validators/makeRequired.valida
 import { ResponseGet } from '../../../../../core/models/responses';
 import { ConfirmUnsavedComponent } from '../../../../dialog/confirm-unsaved/confirm-unsaved.component';
 import { UNSAVED_DIALOG } from '../../../../../core/models/dialog';
+import { UpperAlphanumericValidator } from '../../../../../core/validators/AlphanumericUpper.validator';
+import { lengthValidator } from '../../../../../core/validators/length.validator';
+import { nameValidator } from '../../../../../core/validators/nameValidator';
 
 @Component({
   selector: 'app-editwarehouse',
@@ -29,8 +32,8 @@ export class Editwarehouse implements OnInit {
 
 constructor(private router: Router, private catalogs: CatalogsService, private dialog: MatDialog, private route: ActivatedRoute){
       this.formgroup = new FormGroup({
-      codigo: new FormControl('', [makeRequired]),
-      nombre: new FormControl('', [makeRequired]),
+      codigo: new FormControl('', [makeRequired, UpperAlphanumericValidator, lengthValidator({min: 3, max: 10})]),
+      nombre: new FormControl('', [makeRequired, nameValidator, lengthValidator({min: 5, max: 40})]),
     });
 
     this.catalogs.getCompanies().subscribe((response: ResponseGet<Empresas[]>)=> {
@@ -66,6 +69,7 @@ constructor(private router: Router, private catalogs: CatalogsService, private d
   onSubmit(){
     if (this.formgroup.invalid){
       this.formgroup.markAllAsTouched();
+      return;
     }
 
     if(this.IDWarehouse === undefined){

@@ -14,6 +14,9 @@ import { ResponseGet } from '../../../../core/models/responses';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmUnsavedComponent } from '../../../dialog/confirm-unsaved/confirm-unsaved.component';
 import { UNSAVED_DIALOG } from '../../../../core/models/dialog';
+import { UpperAlphanumericValidator } from '../../../../core/validators/AlphanumericUpper.validator';
+import { lengthValidator } from '../../../../core/validators/length.validator';
+import { claveSatValidator } from '../../../../core/validators/claveSat.validator';
 
 @Component({
   selector: 'app-createproducts',
@@ -46,12 +49,12 @@ export class Createproducts {
     @Optional() private dialogRef: MatDialogRef<Createproducts, number> | null,
   ) {
     this.formGroup = new FormGroup({
-      codigo: new FormControl('', [makeRequired]),
-      nombre: new FormControl('', [makeRequired]),
+      codigo: new FormControl('', [makeRequired, UpperAlphanumericValidator]),
+      nombre: new FormControl('', [makeRequired, lengthValidator({min: 5, max: 40})]),
       linea: new FormControl('', [makeRequired]),
       marca: new FormControl('', [makeRequired]),
       unidadMedida: new FormControl('', [makeRequired]),
-      claveSAT: new FormControl('', [makeRequired]),
+      claveSAT: new FormControl('', [makeRequired, claveSatValidator]),
     });
 
     this.catalogs.getProductLines().subscribe((response: ResponseGet<Linea[]>) => {
