@@ -12,7 +12,9 @@ import { makeRequired } from '../../../../../core/validators/makeRequired.valida
 import { ResponseGet } from '../../../../../core/models/responses';
 import { ConfirmUnsavedComponent } from '../../../../dialog/confirm-unsaved/confirm-unsaved.component';
 import { UNSAVED_DIALOG } from '../../../../../core/models/dialog';
-
+import { UpperAlphanumericValidator } from '../../../../../core/validators/AlphanumericUpper.validator';
+import { nameValidator } from '../../../../../core/validators/nameValidator';
+import { lengthValidator } from '../../../../../core/validators/length.validator';
 @Component({
   selector: 'app-createwarehouse',
   standalone: true,
@@ -27,8 +29,8 @@ export class Createwarehouse  implements OnInit{
 
   constructor(private router: Router, private catalogs: CatalogsService, private dialog: MatDialog){
     this.formgroup = new FormGroup({
-      codigo: new FormControl('', [makeRequired]),
-      nombre: new FormControl('', [makeRequired]),
+      codigo: new FormControl('', [makeRequired, UpperAlphanumericValidator, lengthValidator({min: 3, max: 6})]),
+      nombre: new FormControl('', [makeRequired, nameValidator, lengthValidator({min: 5, max: 40})]),
       empresa: new FormControl('', [makeRequired]),
       sucursal: new FormControl('', [makeRequired]),
     });

@@ -9,6 +9,8 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dial
 import { makeRequired } from '../../../../../core/validators/makeRequired.validator';
 import { ConfirmSaveComponent } from '../../../../dialog/confirm-save/confirm-save.component';
 import { UNSAVED_DIALOG } from '../../../../../core/models/dialog';
+import { nameValidator } from '../../../../../core/validators/nameValidator';
+import { lengthValidator } from '../../../../../core/validators/length.validator';
 
 @Component({
   selector: 'app-editumedida',
@@ -28,7 +30,7 @@ export class Editumedida implements OnInit{
     private dialogRef: MatDialogRef<Editumedida>, @Inject(MAT_DIALOG_DATA) public data: {IDUnidadMedida: number}
   ){
     this.formGroup = new FormGroup({
-      nombre: new FormControl('', [makeRequired]),
+      nombre: new FormControl('', [makeRequired, nameValidator, lengthValidator({min: 2, max: 10})])
     });
   }
 
@@ -55,6 +57,7 @@ export class Editumedida implements OnInit{
   onSubmit(){
     if(this.formGroup.invalid){
       this.formGroup.markAllAsTouched();
+      return;
     }
 
     if(this.IDUnidadMedida === undefined){

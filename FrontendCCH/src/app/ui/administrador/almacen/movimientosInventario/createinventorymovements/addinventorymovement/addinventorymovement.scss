@@ -70,3 +70,53 @@
   max-height: 110px !important;
   overflow-y: auto !important;
 }
+
+.stock {
+  display: flex;
+  gap: 14px;
+  min-height: 120px;
+  margin-top: 16px;
+
+  &__card,
+  &__empty {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+  }
+
+  &__card small,
+  &__card strong,
+  &__row span {
+    display: block;
+  }
+
+  &__card small,
+  &__row span,
+  &__empty {
+    color: #555;
+  }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  &__row b {
+    font-size: 20px;
+  }
+
+  &__negative {
+    color: #d32f2f;
+  }
+}

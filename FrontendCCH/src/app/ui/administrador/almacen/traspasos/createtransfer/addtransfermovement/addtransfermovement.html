@@ -79,7 +79,7 @@
             <b>{{ existenciaActual | number: '1.0-4' }}</b>
           </div>
           <div>
-            <span>Disponible</span>
+            <span>Nueva Existencia</span>
             <b [class.stock__negative]="cantidadCapturada > existenciaActual">{{ existenciaActual - cantidadCapturada | number: '1.0-4' }}</b>
           </div>
         </div>
@@ -94,7 +94,7 @@
             <b>{{ existenciaDestino | number: '1.0-4' }}</b>
           </div>
           <div>
-            <span>Disponible</span>
+            <span>Nueva Existencia</span>
             <b>{{ existenciaDestino + cantidadCapturada | number: '1.0-4' }}</b>
           </div>
         </div>

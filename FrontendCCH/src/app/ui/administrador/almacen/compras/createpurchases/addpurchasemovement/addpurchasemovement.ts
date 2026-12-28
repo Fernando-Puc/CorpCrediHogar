@@ -13,6 +13,8 @@ import { PurchaseMovementDraft, PurchaseMovementView } from '../../../../../../c
 import { ProductsService } from '../../../../../../core/services/products.service';
 import { Createproducts } from '../../../../productos/createproducts/createproducts';
 import { calculateMovement, round2 } from '../../../../../../core/utils/purchase-calc';
+import { numberValidator } from '../../../../../../core/validators/numberValidator';
+import { decimalValidator } from '../../../../../../core/validators/decimalValidator';
 
 export interface PurchaseMovementDialogData {
   products: getproductsDto[];
@@ -63,8 +65,8 @@ export class Addpurchasemovement {
     this.formGroup = new FormGroup({
       producto: new FormControl(m?.IDProducto ?? '', [makeRequired]),
       almacen: new FormControl(m?.IDAlmacen ?? '', [makeRequired]),
-      cantidad: new FormControl(m ? String(m.Cantidad) : '', [makeRequired]),
-      precio: new FormControl(m ? String(m.Precio) : '', [makeRequired]),
+      cantidad: new FormControl(m ? String(m.Cantidad) : '', [makeRequired, numberValidator]),
+      precio: new FormControl(m ? String(m.Precio) : '', [makeRequired, decimalValidator]),
       tipoDescuento: new FormControl(porImporte ? 'importe' : 'porcentaje'),
       descuentoPorcentaje: new FormControl(m ? String(porImporte ? m.Descuento : m.DescuentoPorcentaje) : '0'),
       tasaIVA: new FormControl(m?.TasaIVA ?? 0.16),
