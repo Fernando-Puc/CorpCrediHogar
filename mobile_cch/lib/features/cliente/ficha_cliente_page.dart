@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../data/models/cliente.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/formatters/dinero.dart';
@@ -34,7 +35,7 @@ class _FichaClientePageState extends State<FichaClientePage> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/ruta'),
+          onPressed: () => context.pop(),
         ),
         title: const Text('Ficha del cliente'),
       ),
@@ -55,10 +56,14 @@ class _FichaClientePageState extends State<FichaClientePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Créditos activos',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  Text('${ficha.creditos.length} créditos',
-                      style: const TextStyle(color: AppColors.textoSecundario)),
+                  const Text(
+                    'Créditos activos',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    '${ficha.creditos.length} créditos',
+                    style: const TextStyle(color: AppColors.textoSecundario),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -86,7 +91,7 @@ class _FichaClientePageState extends State<FichaClientePage> {
 class _EncabezadoCliente extends StatelessWidget {
   const _EncabezadoCliente({required this.cliente});
 
-  final dynamic cliente;
+  final Cliente cliente;
 
   @override
   Widget build(BuildContext context) {
@@ -96,21 +101,33 @@ class _EncabezadoCliente extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('PARADA ${cliente.numeroParada.toString().padLeft(2, '0')} · RUTA NORTE',
-                style: const TextStyle(
-                    fontSize: 11, color: AppColors.textoSecundario, letterSpacing: 1.2)),
+            Text(
+              'PARADA ${cliente.numeroParada.toString().padLeft(2, '0')} · RUTA NORTE',
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textoSecundario,
+                letterSpacing: 1.2,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(cliente.nombre,
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+            Text(
+              cliente.nombre,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 4),
             Row(
               children: [
-                const Icon(Icons.location_on_outlined,
-                    size: 16, color: AppColors.textoSecundario),
+                const Icon(
+                  Icons.location_on_outlined,
+                  size: 16,
+                  color: AppColors.textoSecundario,
+                ),
                 const SizedBox(width: 4),
                 Expanded(
-                  child: Text(cliente.direccion,
-                      style: const TextStyle(color: AppColors.textoSecundario)),
+                  child: Text(
+                    cliente.direccion,
+                    style: const TextStyle(color: AppColors.textoSecundario),
+                  ),
                 ),
               ],
             ),
@@ -140,11 +157,18 @@ class _TarjetaEfectividad extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('EFECTIVIDAD DE PAGO',
-                  style: TextStyle(color: AppColors.verdeMenta, fontSize: 11)),
-              Text('${resumen.porcentaje}%',
-                  style: const TextStyle(
-                      color: AppColors.blanco, fontSize: 32, fontWeight: FontWeight.w700)),
+              const Text(
+                'EFECTIVIDAD DE PAGO',
+                style: TextStyle(color: AppColors.verdeMenta, fontSize: 11),
+              ),
+              Text(
+                '${resumen.porcentaje}%',
+                style: const TextStyle(
+                  color: AppColors.blanco,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -179,49 +203,73 @@ class _TarjetaCredito extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.verdeClaro,
-                    borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/credito/${credito.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.verdeClaro,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.kitchen_outlined,
+                      color: AppColors.verdeOscuro,
+                    ),
                   ),
-                  child: const Icon(Icons.kitchen_outlined, color: AppColors.verdeOscuro),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(credito.articulo,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
-                      Text(credito.folio,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          credito.articulo,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          credito.folio,
                           style: const TextStyle(
-                              fontSize: 12, color: AppColors.textoSecundario)),
-                    ],
+                            fontSize: 12,
+                            color: AppColors.textoSecundario,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('${credito.pagaresPagados} de ${credito.totalPagares} pagarés pagados',
-                    style: const TextStyle(color: AppColors.textoSecundario)),
-                Text('${formatoMxn(credito.saldo)} de saldo',
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: progreso, color: AppColors.verdeOscuro),
-          ],
+                  const Icon(
+                    Icons.chevron_right,
+                    color: AppColors.textoSecundario,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${credito.pagaresPagados} de ${credito.totalPagares} pagarés pagados',
+                    style: const TextStyle(color: AppColors.textoSecundario),
+                  ),
+                  Text(
+                    '${formatoMxn(credito.saldo)} de saldo',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(
+                value: progreso,
+                color: AppColors.verdeOscuro,
+              ),
+            ],
+          ),
         ),
       ),
     );

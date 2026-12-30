@@ -37,7 +37,7 @@ class ClienteRepositoryMock implements ClienteRepository {
       cliente: Cliente(
         id: '1',
         numeroParada: 5,
-        nombre: 'María López',
+        nombre: 'Maria Lopez',
         direccion: 'Av. Lucero 240 · Col. Centro',
         estado: EstadoVisita.alDia,
       ),

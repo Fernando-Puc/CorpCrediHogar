@@ -178,7 +178,7 @@ class _FilaCliente extends StatelessWidget {
         decoration: BoxDecoration(color: colorFondo, borderRadius: BorderRadius.circular(12)),
         child: Text(etiqueta, style: TextStyle(color: colorTexto, fontSize: 12)),
       ),
-      onTap: () => context.go('/ruta/cliente/${cliente.id}'),
+      onTap: () => context.push('/ruta/cliente/${cliente.id}'),
     );
   }
 }
