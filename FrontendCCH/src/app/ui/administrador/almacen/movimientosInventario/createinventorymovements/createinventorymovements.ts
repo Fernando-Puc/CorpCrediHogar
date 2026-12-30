@@ -12,6 +12,10 @@ import { editIcon, trashIcon } from '../../../../../core/shared/shared/constants
 import { CatalogsService } from '../../../../../core/services/catalogs.service';
 import { ProductsService } from '../../../../../core/services/products.service';
 import { InventoryMovementsService } from '../../../../../core/services/inventorymovements.service';
+import { SeriesService } from '../../../../../core/services/series.service';
+import { UpperAlphanumericValidator } from '../../../../../core/validators/AlphanumericUpper.validator';
+import { lengthValidator } from '../../../../../core/validators/length.validator';
+import { catchError, debounceTime, filter, of, switchMap, tap } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { makeRequired } from '../../../../../core/validators/makeRequired.validator';
@@ -45,13 +49,14 @@ export class Createinventorymovements implements OnInit{
   totalProductos = 0;
   errorMessage: string = '';
   isSaving: boolean = false;
+  serieAutomatica: boolean = true;
   actionIcons = [editIcon, trashIcon];
 
   constructor(private router: Router, private catalogs: CatalogsService, private productss: ProductsService, private movementservice: InventoryMovementsService,
-    private dialog: MatDialog, private changeDetectorRef: ChangeDetectorRef
+    private seriesService: SeriesService, private dialog: MatDialog, private changeDetectorRef: ChangeDetectorRef
   ){
     this.formgroup = new FormGroup({
-      serie: new FormControl('', [makeRequired]),
+      serie: new FormControl('', [makeRequired, UpperAlphanumericValidator, lengthValidator({ min: 1, max: 10 })]),
       folio: new FormControl('', [makeRequired]),
       empresa: new FormControl('', [makeRequired]),
       almacen: new FormControl('', [makeRequired]),
@@ -61,6 +66,34 @@ export class Createinventorymovements implements OnInit{
   }
 
   ngOnInit(): void {
+    // Con serie manual, busca el folio que sigue en la serie escrita.
+    this.formgroup.get('serie')!.valueChanges.pipe(
+      filter(() => !this.serieAutomatica),
+      tap(() => this.formgroup.patchValue({ folio: '' })),
+      debounceTime(400),
+      switchMap(serie => this.formgroup.get('serie')!.valid
+        ? this.seriesService.getNextFolio('movimientos', serie).pipe(catchError(() => of(null)))
+        : of(null)),
+    ).subscribe(response => {
+      if (response) this.formgroup.patchValue({ folio: response.data });
+      this.changeDetectorRef.markForCheck();
+    });
+
+    this.seriesService.getSeries().subscribe({
+      next: ({ data }) => {
+        const config = data.find(s => s.Modulo === 'movimientos');
+        this.serieAutomatica = config?.SerieAutomatica ?? true;
+        if (this.serieAutomatica) {
+          this.formgroup.patchValue({ serie: config?.Serie, folio: config?.SiguienteFolio });
+        }
+        this.changeDetectorRef.markForCheck();
+      },
+      error: () => {
+        this.errorMessage = 'No se pudo cargar la serie';
+        this.changeDetectorRef.markForCheck();
+      }
+    });
+
     this.catalogs.getWarehouses().subscribe({
       next: (response: ResponseGet<getWarehousesDto[]>) => {
         this.warehouses = response.data;

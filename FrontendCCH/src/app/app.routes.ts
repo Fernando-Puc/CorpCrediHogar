@@ -153,6 +153,14 @@ export const routes: Routes = [
       {
         path: 'almacen/existencia',
         loadComponent:() => import('./ui/administrador/almacen/existencias/viewexistence/viewexistence').then(c=>c.Viewexistence)
+      },
+      {
+        path:'configuraciones',
+        loadComponent:() => import('./ui/administrador/configuraciones/configuracionesmenu/configuracionesmenu').then(c=>c.Configuracionesmenu)
+      },
+      {
+        path:'configuraciones/series',
+        loadComponent:() => import('./ui/administrador/configuraciones/configuracionseries/configuracionseries').then(c=>c.Configuracionseries)
       }
 
     ]

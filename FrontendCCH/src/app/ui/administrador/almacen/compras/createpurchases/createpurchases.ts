@@ -18,6 +18,9 @@ import { makeRequired } from '../../../../../core/validators/makeRequired.valida
 import { CatalogsService } from '../../../../../core/services/catalogs.service';
 import { ProductsService } from '../../../../../core/services/products.service';
 import { PurchasesService } from '../../../../../core/services/purchases.service';
+import { SeriesService } from '../../../../../core/services/series.service';
+import { UpperAlphanumericValidator } from '../../../../../core/validators/AlphanumericUpper.validator';
+import { lengthValidator } from '../../../../../core/validators/length.validator';
 import { round2 } from '../../../../../core/utils/purchase-calc';
 import { ConfirmUnsavedComponent } from '../../../../dialog/confirm-unsaved/confirm-unsaved.component';
 import { UNSAVED_DIALOG } from '../../../../../core/models/dialog';
@@ -55,6 +58,7 @@ export class Createpurchases implements OnInit {
 
   errorMessage: string = '';
   isSaving: boolean = false;
+  serieAutomatica: boolean = true;
   IDBorrador: number | null = null;
   productoPendiente: PurchaseMovementDraft | null = null;
   private salirSinGuardar: boolean = false;
@@ -66,12 +70,13 @@ export class Createpurchases implements OnInit {
     private catalogs: CatalogsService,
     private productss: ProductsService,
     private purchasesservice: PurchasesService,
+    private seriesService: SeriesService,
     private dialog: MatDialog,
     private ChangeDetectorRef: ChangeDetectorRef,
   ) {
     this.formgroup = new FormGroup({
       empresa: new FormControl('', [makeRequired]),
-      serie: new FormControl('', [makeRequired]),
+      serie: new FormControl('', [makeRequired, UpperAlphanumericValidator, lengthValidator({ min: 1, max: 10 })]),
       folio: new FormControl('', [makeRequired]),
       proveedor: new FormControl('', [makeRequired]),
       concepto: new FormControl('Compra', [makeRequired]),
@@ -79,6 +84,21 @@ export class Createpurchases implements OnInit {
   }
 
   ngOnInit(): void {
+    this.seriesService.getSeries().subscribe({
+      next: ({ data }) => {
+        const config = data.find(s => s.Modulo === 'compras');
+        this.serieAutomatica = config?.SerieAutomatica ?? true;
+        if (this.serieAutomatica) {
+          this.formgroup.patchValue({ serie: config?.Serie });
+        }
+        this.ChangeDetectorRef.markForCheck();
+      },
+      error: () => {
+        this.errorMessage = 'No se pudo cargar la serie';
+        this.ChangeDetectorRef.markForCheck();
+      }
+    });
+
     const IDCompra = Number(this.route.snapshot.paramMap.get('IDCompra'));
     if (IDCompra) this.cargarBorrador(IDCompra);
 
@@ -296,7 +316,7 @@ export class Createpurchases implements OnInit {
         this.productoPendiente = data.ProductoPendiente ?? null;
         this.formgroup.patchValue({
           empresa: data.empresa?.IDEmpresa ?? data.ProductoPendiente?.IDEmpresa ?? '',
-          serie: data.Serie ?? '',
+          serie: data.Serie || this.formgroup.value.serie,
           folio: data.Folio ?? '',
           proveedor: data.IDProveedor ?? '',
           concepto: data.Concepto,
@@ -316,7 +336,8 @@ export class Createpurchases implements OnInit {
 
   guardarAlSalir(): boolean | Observable<boolean> {
     const form = this.formgroup.value;
-    const vacio = !this.IDBorrador && !form.serie && !form.folio
+    const serie = this.serieAutomatica ? null : form.serie;
+    const vacio = !this.IDBorrador && !serie && !form.folio
       && !form.proveedor && this.movimientos.length === 0 && !this.productoPendiente;
 
     if (this.salirSinGuardar || this.isSaving || !this.formgroup.dirty || vacio) {
@@ -324,7 +345,7 @@ export class Createpurchases implements OnInit {
     }
 
     return this.purchasesservice.saveDraft({
-      Serie: form.serie || null,
+      Serie: serie || null, // La automática se asigna al registrar la compra.
       Folio: form.folio || null,
       IDProveedor: form.proveedor ? Number(form.proveedor) : null,
       Concepto: form.concepto,
