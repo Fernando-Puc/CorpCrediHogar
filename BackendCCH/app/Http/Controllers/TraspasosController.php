@@ -9,6 +9,7 @@ use App\Models\Traspasos;
 use App\Models\TraspasoDetalle;
 use App\Models\Almacenes;
 use App\Models\Existencias;
+use App\Models\ConfiguracionSeries;
 use App\Helpers\ResponseHelper;
 
 class TraspasosController extends Controller
@@ -75,8 +76,7 @@ class TraspasosController extends Controller
     public function CrearTraspaso(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'Serie' => 'required|string|max:20',
-            'Folio' => 'required|integer|min:1',
+            'Serie' => ['nullable', 'string', 'max:10', 'regex:/^[A-Za-z0-9]+$/'],
             'IDAlmacenOrigen' => 'required|integer|exists:almacenes,IDAlmacen',
             'IDAlmacenDestino' => 'required|integer|different:IDAlmacenOrigen|exists:almacenes,IDAlmacen',
             'FechaRegistro' => 'required|date',
@@ -96,19 +96,6 @@ class TraspasosController extends Controller
 
         try {
             return DB::transaction(function () use ($request) {
-
-                // Validar que no exista la misma serie y folio.
-                $duplicado = Traspasos::where('Serie', $request->Serie)
-                    ->where('Folio', $request->Folio)
-                    ->lockForUpdate()
-                    ->exists();
-
-                if ($duplicado) {
-                    return ResponseHelper::error(
-                        'Ya existe un traspaso con esa serie y folio',
-                        422
-                    );
-                }
 
                 // Obtener y bloquear los almacenes.
                 $almacenOrigen = Almacenes::where(
@@ -173,9 +160,11 @@ class TraspasosController extends Controller
                 }
 
                 // Crear encabezado del traspaso.
+                $config = ConfiguracionSeries::AsignarFolio('traspasos', $request->Serie);
+
                 $traspaso = Traspasos::create([
-                    'Serie' => $request->Serie,
-                    'Folio' => $request->Folio,
+                    'Serie' => $config['Serie'],
+                    'Folio' => $config['Folio'],
                     'IDEmpresa' => $IDEmpresa,
                     'IDAlmacenOrigen' => $request->IDAlmacenOrigen,
                     'IDAlmacenDestino' => $request->IDAlmacenDestino,

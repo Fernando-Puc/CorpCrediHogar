@@ -12,6 +12,7 @@
             <text-input
               type="text"
               label="Serie"
+              [readonly]="serieAutomatica"
               [controller]="formgroup.get('serie')">
             </text-input>
           </div>
@@ -20,6 +21,7 @@
             <text-input
               type="text"
               label="Folio"
+              [readonly]="true"
               [controller]="formgroup.get('folio')">
             </text-input>
           </div>

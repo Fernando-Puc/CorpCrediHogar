@@ -1,0 +1,41 @@
+<div class="mainContainer">
+  <div class="subExpandForm">
+    <h1 class="titleForm">Configuración de Series</h1>
+
+    <div class="subExpandBorder">
+      <form [formGroup]="formGroup">
+        <div class="yForm">
+          @for (serie of series; track serie.IDConfiguracion) {
+            <div class="x">
+              <text-input type="text" [label]="serie.Nombre" [controller]="formGroup.get(serie.Modulo)"
+                [readonly]="!formGroup.value['auto_' + serie.Modulo]"></text-input>
+
+              <label>Tipo de serie</label>
+              <ng-select [items]="tiposSerie" bindLabel="Nombre" bindValue="Valor" [clearable]="false"
+                [searchable]="false" [formControlName]="'auto_' + serie.Modulo" appendTo="body">
+              </ng-select>
+
+              @if (!formGroup.value['auto_' + serie.Modulo]) {
+                <span class="next-folio">El usuario escribe la serie</span>
+              } @else if (serie.SiguienteFolio !== null) {
+                <span class="next-folio">Siguiente folio: {{ serie.SiguienteFolio }}</span>
+              }
+            </div>
+          }
+        </div>
+      </form>
+    </div>
+
+    @if (errorMessage) {
+      <div class="error-message">{{ errorMessage }}</div>
+    }
+    @if (successMessage) {
+      <div class="success-message">{{ successMessage }}</div>
+    }
+
+    <div class="actions">
+      <action-button variant="cancel" text="Cancelar" (click)="regresar()"></action-button>
+      <action-button variant="accept" text="Guardar" (click)="onSubmit()" [isDisabled]="!series.length || !formGroup.valid"></action-button>
+    </div>
+  </div>
+</div>

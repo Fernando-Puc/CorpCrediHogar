@@ -1,0 +1,14 @@
+// Los módulos que no caben bajan a otra fila.
+.yForm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+
+.next-folio {
+  font-size: 13px;
+  color: #555;
+}
+
+.success-message {
+  color: #2e7d32;
+}

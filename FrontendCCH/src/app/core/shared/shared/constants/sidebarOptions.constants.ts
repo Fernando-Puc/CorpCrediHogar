@@ -40,4 +40,9 @@ export const SIDEBAR_OPTIONS: SidebarOption[] = [
   route: '/administrador/reportes',
   icon: 'assignment'
   },
+  {
+  optionName: 'Configuraciones',
+  route: '/administrador/configuraciones',
+  icon: 'settings'
+  },
 ];

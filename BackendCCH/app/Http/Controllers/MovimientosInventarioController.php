@@ -9,6 +9,7 @@ use App\Models\MovimientosInventario;
 use App\Models\MovimientoInventarioDetalle;
 use App\Models\Almacenes;
 use App\Models\Existencias;
+use App\Models\ConfiguracionSeries;
 use App\Helpers\ResponseHelper;
 
 class MovimientosInventarioController extends Controller
@@ -67,9 +68,7 @@ class MovimientosInventarioController extends Controller
         ]);
 
         $validator = Validator::make($request->all(), [
-            'Serie' => 'required|string|max:20',
-            'Folio' => 'required|integer|min:1',
-
+            'Serie' => ['nullable', 'string', 'max:10', 'regex:/^[A-Za-z0-9]+$/'],
             'IDEmpresa' => 'required|integer|exists:empresas,IDEmpresa',
             'IDAlmacen' => 'required|integer|exists:almacenes,IDAlmacen',
             'FechaRegistro' => 'required|date',
@@ -89,22 +88,6 @@ class MovimientosInventarioController extends Controller
 
         try {
             return DB::transaction(function () use ($request) {
-
-                // Validar que no exista la misma serie y folio
-                $duplicado = MovimientosInventario::where(
-                    'Serie',
-                    $request->Serie
-                )
-                    ->where('Folio', $request->Folio)
-                    ->lockForUpdate()
-                    ->exists();
-
-                if ($duplicado) {
-                    return ResponseHelper::error(
-                        'Ya existe un movimiento con esa serie y folio',
-                        422
-                    );
-                }
 
                 // Bloquear el almacén seleccionado
                 $almacen = Almacenes::where(
@@ -166,9 +149,11 @@ class MovimientosInventarioController extends Controller
                 }
 
                 // Crear el encabezado
+                $config = ConfiguracionSeries::AsignarFolio('movimientos', $request->Serie);
+
                 $movimiento = MovimientosInventario::create([
-                    'Serie' => $request->Serie,
-                    'Folio' => $request->Folio,
+                    'Serie' => $config['Serie'],
+                    'Folio' => $config['Folio'],
                     'IDEmpresa' => $almacen->IDEmpresa,
                     'IDAlmacen' => $request->IDAlmacen,
                     'FechaRegistro' => $request->FechaRegistro,

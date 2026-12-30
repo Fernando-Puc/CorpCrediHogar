@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Compras;
+use App\Models\ConfiguracionSeries;
 use App\Models\CompraDetalle;
 use App\Models\Existencias;
 use App\Helpers\ResponseHelper;
@@ -239,7 +240,7 @@ class ComprasController extends Controller
             [
                 //Compras
 
-                'Serie' => 'required|string|max:255',
+                'Serie' => ['nullable', 'string', 'max:10', 'regex:/^[A-Za-z0-9]+$/'],
                 'Folio' => 'required|string|max:255',
                 'IDProveedor' => 'required|integer',
                 'Concepto' => 'required|string|max:255',
@@ -261,18 +262,27 @@ class ComprasController extends Controller
             return ResponseHelper::error($validator->errors()->first(), 400);
         }
 
-        //Folio y Serie Unicos de una compra
+        $config = ConfiguracionSeries::where('Modulo', 'compras')->firstOrFail();
+
+        if (!$config->SerieAutomatica && !$request->filled('Serie')) {
+            return ResponseHelper::error('La serie es requerida', 400);
+        }
+
+        $serie = $config->ObtenerSerie($request->input('Serie'));
+
+        //El folio no se repite con el mismo proveedor
         $duplicada = Compras::where('Folio', $request->input('Folio'))
-            ->where('Serie', $request->input('Serie'))
+            ->where('Serie', $serie)
+            ->where('IDProveedor', $request->input('IDProveedor'))
             ->where('IDCompra', '!=', $request->input('IDBorrador') ?? 0)
             ->exists();
 
         if ($duplicada) {
-            return ResponseHelper::error('El folio y serie ya existen en una compra', 400);
+            return ResponseHelper::error('Ese folio ya está registrado con este proveedor', 400);
         }
 
         try {
-            $compra = DB::transaction(function () use ($request) {
+            $compra = DB::transaction(function () use ($request, $serie) {
                 // Si viene de un borrador, se reemplaza por la compra registrada.
                 if ($request->filled('IDBorrador')) {
                     $borrador = Compras::where('IDCompra', $request->input('IDBorrador'))
@@ -289,7 +299,7 @@ class ComprasController extends Controller
                 }
 
                 $compra = Compras::create([
-                    'Serie' => $request->input('Serie'),
+                    'Serie' => $serie,
                     'Folio' => $request->input('Folio'),
                     'IDProveedor' => $request->input('IDProveedor'),
                     'FechaRegistro' => now()->toDateString(),
@@ -634,6 +644,7 @@ class ComprasController extends Controller
         if ($request->filled('Serie') && $request->filled('Folio')) {
             $duplicada = Compras::where('Folio', $request->input('Folio'))
                 ->where('Serie', $request->input('Serie'))
+                ->where('IDProveedor', $request->input('IDProveedor'))
                 ->where('IDCompra', '!=', $id ?? 0)
                 ->exists();
 
@@ -737,6 +748,7 @@ class ComprasController extends Controller
         //Serie y folio únicos, ignorando esta misma compra
         $duplicada = Compras::where('Folio', $request->input('Folio'))
             ->where('Serie', $request->input('Serie'))
+            ->where('IDProveedor', $request->input('IDProveedor'))
             ->where('IDCompra', '!=', $compra->IDCompra)
             ->exists();
 
